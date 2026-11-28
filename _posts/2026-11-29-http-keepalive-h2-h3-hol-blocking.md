@@ -231,7 +231,7 @@ curl -sS -k --http2 --parallel --parallel-max 2 -o /dev/null -o /dev/null -v \
 
 | 제약 | 기본값·규칙 | 실무에서 보이는 증상 |
 |------|-------------|----------------------|
-| `SETTINGS_MAX_CONCURRENT_STREAMS` | "Initially, there is no limit", 최소 100 이상 권장 (RFC 9113 §6.5.2) | 서버가 낮게 잡으면(예: 100) 그 이상은 스트림 대기. 프록시 뒤에서 특히 흔하다 |
+| `SETTINGS_MAX_CONCURRENT_STREAMS` | "Initially, there is no limit", 권장치는 100 이상 (RFC 9113 §6.5.2) | 서버·프록시가 낮게 잡으면(예: 20) 그 이상은 스트림 대기. 프록시 뒤에서 특히 흔하다 |
 | 흐름 제어 윈도 | 스트림·연결 각각 초기 **65,535바이트** (RFC 9113 §6.9.2) | 큰 응답이 중간에 멈춘 것처럼 보인다. `WINDOW_UPDATE`가 안 오는 쪽이 범인 |
 | 우선순위 | RFC 7540의 트리 우선순위는 RFC 9113에서 폐기, RFC 9218(Extensible Prioritization)로 이동 | "중요한 JS가 이미지에 밀린다"는 튜닝이 예전 문서대로 동작하지 않는다 |
 
