@@ -6,6 +6,9 @@ main:
   - title: "Network"
     url: /network/
     description: "TCP/IP · 패킷 분석 · 트러블슈팅"
+  - title: "AI"
+    url: /ai/
+    description: "LLM 평가 · RAG · AI 기능 QA"
   - title: "Archive"
     url: /categories/
     description: "전체 글 모아보기"
@@ -34,6 +37,13 @@ docs:
         url: /network/#packet
       - title: "트러블슈팅"
         url: /network/#troubleshooting
+  - title: "AI"
+    url: /ai/
+    children:
+      - title: "LLM 평가"
+        url: /ai/#llm-eval
+      - title: "RAG · 검색"
+        url: /ai/#rag
   - title: "Archive"
     children:
       - title: "전체 카테고리"

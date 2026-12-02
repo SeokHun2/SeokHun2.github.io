@@ -21,8 +21,9 @@ related: false
 
 - **QA** — 테스트 전략 설계, 테스트 케이스 작성, 자동화(Playwright · Selenium · API 테스트), CI 파이프라인, 버그 리포트와 회귀 방지
 - **Network** — TCP/IP · HTTP · TLS 동작 원리, DNS, 패킷 분석(Wireshark · tcpdump), 장애 트러블슈팅 절차
+- **AI** — LLM 평가, RAG 검색 품질, 골든셋과 회귀 테스트 등 AI 기능을 QA 관점에서 검증하는 방법
 
-글은 계속 쌓아가고 있고, 주제별 모음은 상단의 [QA]({{ '/qa/' | relative_url }}) · [Network]({{ '/network/' | relative_url }})에서 볼 수 있습니다.
+글은 계속 쌓아가고 있고, 주제별 모음은 상단의 [QA]({{ '/qa/' | relative_url }}) · [Network]({{ '/network/' | relative_url }}) · [AI]({{ '/ai/' | relative_url }})에서 볼 수 있습니다.
 
 </div>
 
