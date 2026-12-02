@@ -1,0 +1,10 @@
+{%- comment -%} 카테고리 배지. 사용: {% include category-badge.html categories=post.categories %} {%- endcomment -%}
+{%- assign _cat = include.categories | first -%}
+{%- if _cat -%}
+  {%- assign _info = site.data.categories[_cat] -%}
+  {%- if _info -%}
+    <a class="cat-badge cat-badge--{{ _info.color }}" href="{{ _info.url | relative_url }}">{{ _info.label }}</a>
+  {%- else -%}
+    <a class="cat-badge" href="{{ '/categories/' | relative_url }}#{{ _cat | slugify }}">{{ _cat }}</a>
+  {%- endif -%}
+{%- endif -%}

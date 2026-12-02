@@ -59,3 +59,27 @@
     else if (mq.addListener) mq.addListener(sync);
   })();
 </script>
+
+{% if page.collection == "posts" %}
+<div class="read-progress" aria-hidden="true"><span></span></div>
+<script>
+  /* 글 읽기 진행 표시줄 */
+  (function () {
+    var bar = document.querySelector('.read-progress span');
+    var body = document.querySelector('.page__content');
+    if (!bar || !body) return;
+    var ticking = false;
+    function update() {
+      var r = body.getBoundingClientRect();
+      var total = r.height - window.innerHeight;
+      var p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 1;
+      bar.style.transform = 'scaleX(' + p + ')';
+      ticking = false;
+    }
+    window.addEventListener('scroll', function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    update();
+  })();
+</script>
+{% endif %}

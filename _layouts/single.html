@@ -30,6 +30,7 @@ layout: default
     <div class="page__inner-wrap">
       {% unless page.header.overlay_color or page.header.overlay_image %}
         <header>
+          {% if page.collection == "posts" %}<div class="page__eyebrow">{% include category-badge.html categories=page.categories %}</div>{% endif %}
           {% if page.title -%}
           <h1 id="page-title" class="page__title" itemprop="headline">
             <a href="{{ page.url | absolute_url }}" itemprop="url">{{ page.title | markdownify | remove: "<p>" | remove: "</p>" }}</a>
@@ -55,7 +56,19 @@ layout: default
             </nav>
           </aside>
         {% endif %}
-        {{ content }}
+        {%- comment -%}
+          본문 중간 광고: 광고 단위 ID가 설정된 글에서만, 두 번째 소제목(h2) 바로 앞에 넣습니다.
+          ID가 없으면 본문을 그대로 출력합니다.
+        {%- endcomment -%}
+        {%- assign _in_article = site.adsense.slots.in_article -%}
+        {%- assign _parts = content | split: '<h2 ' -%}
+        {%- if page.collection == "posts" and _in_article and _in_article != "" and _parts.size > 2 -%}
+          {{ _parts[0] }}<h2 {{ _parts[1] }}
+          {% include ad-slot.html slot="in_article" %}
+          {%- for _part in _parts offset: 2 -%}<h2 {{ _part }}{%- endfor -%}
+        {%- else -%}
+          {{ content }}
+        {%- endif %}
         {% if page.link %}<div><a href="{{ page.link }}" class="btn btn--primary">{{ site.data.ui-text[site.locale].ext_link_label | default: "Direct Link" }}</a></div>{% endif %}
       </section>
 
@@ -68,6 +81,11 @@ layout: default
       </footer>
 
       {% if page.share %}{% include social-share.html %}{% endif %}
+
+      {% if page.collection == "posts" %}
+        {% include ad-slot.html slot="after_post" %}
+        {% include author-box.html %}
+      {% endif %}
 
       {% include post_pagination.html %}
     </div>

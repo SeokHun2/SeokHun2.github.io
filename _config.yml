@@ -11,15 +11,15 @@ locale                   : "ko-KR"
 rtl                      : # true, false (default)
 title                    : "Huniverse"
 title_separator          : "|"
-subtitle                 : "QA & Network Engineering"
+subtitle                 : "QA · Network · AI"
 name                     : "Seok Hun"
-description              : "QA 자동화·테스트 전략·네트워크 전반을 기록하는 기술 블로그"
+description              : "QA 자동화·테스트 설계, 네트워크 트러블슈팅, LLM·RAG 품질 평가를 직접 재현하고 측정해 기록하는 기술 블로그"
 url                      : "https://seokhun2.github.io"
 # 사용자 페이지(SeokHun2.github.io) 저장소이므로 루트 URL(https://seokhun2.github.io/)에서 서비스됩니다.
 baseurl                  : ""
 repository               : "SeokHun2/SeokHun2.github.io"
 teaser                   : # path of fallback teaser image, e.g. "/assets/images/500x300.png"
-logo                     : "/assets/images/shlogo.png"
+logo                     : "/assets/images/shlogo-96.png"
 masthead_title           : # overrides the website title displayed in the masthead
 breadcrumbs              : true
 words_per_minute         : 200
@@ -93,6 +93,17 @@ social:
   links: # An array of links to social media profiles
     - "https://github.com/SeokHun2"
 
+# Google AdSense
+# client: 게시자 ID. 자동 광고 스크립트(_includes/head/custom.html)와 수동 광고 자리에서 함께 씁니다.
+# slots: 애드센스 콘솔 > 광고 > 광고 단위에서 만든 "디스플레이/콘텐츠 내 광고" 단위의 data-ad-slot 숫자.
+#        비워 두면 그 자리는 출력되지 않습니다(자동 광고만 동작). 글 front matter에 ads: false 를 넣으면 그 글은 수동 광고 제외.
+adsense:
+  client                 : "ca-pub-8337648927690762"
+  slots:
+    in_article           : ""   # 글 본문 두 번째 소제목 앞 (콘텐츠 내 광고 단위)
+    after_post           : ""   # 글 본문이 끝난 뒤, 작성자 소개 위
+    sidebar              : ""   # 홈 오른쪽 사이드 칼럼 아래
+
 # Analytics
 analytics:
   provider               : "google-gtag"
@@ -104,7 +115,7 @@ analytics:
 author:
   name             : "Seok Hun"
   avatar           : "/images/avatar.jpg"
-  bio              : "QA · 네트워크 엔지니어링을 기록합니다"
+  bio              : "QA · 네트워크 · AI 품질을 기록합니다"
   links:
     - label: "GitHub"
       icon: "fab fa-fw fa-github"

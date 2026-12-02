@@ -1,0 +1,21 @@
+# 카테고리 표시 정보 — 글 목록 배지·홈 카드·글 머리말에서 씁니다.
+# key는 글 front matter의 categories 첫 번째 값과 같아야 합니다(대소문자 구분).
+# 여기 없는 카테고리는 회색 배지로 표시되고 전체 아카이브로 연결됩니다.
+QA:
+  label: "QA"
+  url: /qa/
+  icon: "fas fa-vial"
+  color: "qa"
+  desc: "테스트 설계 · 자동화 · 버그 분석"
+Network:
+  label: "Network"
+  url: /network/
+  icon: "fas fa-network-wired"
+  color: "net"
+  desc: "TCP/IP · HTTP · DNS · 패킷 분석"
+AI:
+  label: "AI"
+  url: /ai/
+  icon: "fas fa-robot"
+  color: "ai"
+  desc: "LLM 평가 · RAG · AI 기능 QA"
