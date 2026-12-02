@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""블로그 글 정적 검사기.
+
+사용법:
+    python3 _automation/check_post.py _posts/2026-12-02-xxx.md [--json]
+    python3 _automation/check_post.py --all            # 2026-11 이후 글 전체를 표로
+
+각 검사는 PASS / WARN / FAIL 중 하나를 낸다. FAIL이 하나라도 있으면 종료 코드 1.
+점수는 100점에서 FAIL마다 10점, WARN마다 3점을 뺀다(하한 0).
+새 규칙은 playbook.md의 '학습된 규칙'에서 자동화할 수 있는 것을 여기로 옮긴다.
+"""
+import datetime as dt
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CATS = {"QA": "/qa/", "Network": "/network/", "AI": "/ai/"}
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def split_front_matter(raw):
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", raw, re.S)
+    if not m:
+        return {}, raw
+    fm = {}
+    for line in m.group(1).splitlines():
+        if ":" in line and not line.startswith(" "):
+            k, v = line.split(":", 1)
+            fm[k.strip()] = v.strip()
+    return fm, m.group(2)
+
+
+def strip_code(body):
+    return re.sub(r"```.*?```", "", body, flags=re.S)
+
+
+def check(path):
+    raw = open(path, encoding="utf-8").read()
+    fm, body = split_front_matter(raw)
+    prose = strip_code(body)
+    prose_nohtml = re.sub(r"<figure.*?</figure>", "", prose, flags=re.S)
+    r = []
+
+    def add(level, cid, msg):
+        r.append({"level": level, "id": cid, "msg": msg})
+
+    # ---- front matter ----
+    for k in ["title", "excerpt", "categories", "tags", "permalink", "date"]:
+        if k not in fm:
+            add("FAIL", "fm-missing", f"front matter에 {k} 없음")
+    cats = re.findall(r"[A-Za-z]+", fm.get("categories", ""))
+    if cats and cats[0] not in CATS:
+        add("WARN", "fm-category", f"카테고리 {cats} 가 QA/Network/AI가 아님")
+    elif cats and not fm.get("permalink", "").startswith(CATS[cats[0]]):
+        add("FAIL", "fm-permalink", f"permalink {fm.get('permalink')} 가 {CATS[cats[0]]} 로 시작하지 않음")
+    try:
+        d = dt.datetime.strptime(fm.get("date", ""), "%Y-%m-%d %H:%M:%S %z")
+        if d > dt.datetime.now(KST):
+            add("FAIL", "fm-future", f"date {d} 가 미래 → Jekyll이 글을 빼고 빌드함")
+        if not os.path.basename(path).startswith(d.strftime("%Y-%m-%d")):
+            add("FAIL", "fm-date-name", "파일명 날짜와 front matter date가 다름")
+    except ValueError:
+        add("FAIL", "fm-date", f"date 형식 오류: {fm.get('date')}")
+    ex = fm.get("excerpt", "").strip('"')
+    if not 80 <= len(ex) <= 260:
+        add("WARN", "fm-excerpt-len", f"excerpt {len(ex)}자 (권장 80~260)")
+    if ex and not re.search(r"\d", ex):
+        add("WARN", "fm-excerpt-number", "excerpt에 핵심 수치가 없음")
+    title = fm.get("title", "").strip('"')
+    if len(title) > 70:
+        add("WARN", "fm-title-len", f"제목 {len(title)}자 (검색 결과에서 잘림, 권장 70자 이하)")
+
+    # ---- 구조 ----
+    heads = re.findall(r"^(#{2,3}) (.+)$", body, re.M)
+    h2 = [h for lv, h in heads if lv == "##"]
+    if not any(h.startswith("들어가며") for h in h2):
+        add("WARN", "st-intro", "'들어가며' 절 없음")
+    if not any("참고" in h for h in h2):
+        add("FAIL", "st-refs", "'참고 자료' 절 없음")
+    if not re.search(r"^- \[ \] ", body, re.M):
+        add("WARN", "st-checklist", "체크리스트(- [ ]) 없음")
+    if len(h2) < 6:
+        add("WARN", "st-sections", f"## 절이 {len(h2)}개뿐")
+    if "실측" not in prose:
+        add("WARN", "st-measure", "'실측' 언급 없음 — 이 블로그의 핵심 특징")
+    if re.search(r"^#{1} ", prose, re.M):
+        add("WARN", "st-h1", "본문에 # (h1) 제목이 있음 — 레이아웃 제목과 중복")
+
+    # ---- 출처 ----
+    refs_part = body.split("## 참고", 1)[1] if "## 참고" in body else ""
+    refs_part = refs_part.split("\n## ", 1)[0]
+    url_re = r"https?://[^\s)>\]\"']+"   # [텍스트](url), <url>, 맨 URL 모두
+    ext = sorted(set(u.rstrip(".,") for u in re.findall(url_re, refs_part)))
+    if len(ext) < 2:
+        add("FAIL", "src-count", f"참고 자료 외부 링크 {len(ext)}개 (최소 2, 권장 3 이상)")
+    elif len(ext) < 3:
+        add("WARN", "src-count", f"참고 자료 외부 링크 {len(ext)}개 (권장 3 이상)")
+    if any(u.startswith("http://") for u in ext):
+        add("WARN", "src-http", "http:// 출처가 있음 — https 확인")
+    all_ext = sorted(set(u.rstrip(".,") for u in re.findall(url_re, strip_code(body))
+                         if "w3.org/2000/svg" not in u))
+
+    # ---- 내부 링크 ----
+    for name in re.findall(r"\{%\s*post_url\s+(\S+)\s*%\}", body):
+        if not glob.glob(os.path.join(ROOT, "_posts", name + ".md")):
+            add("FAIL", "link-post-url", f"post_url 대상 없음: {name}")
+    for src in re.findall(r"""(?:src|href)=["'](/(?:images|assets)/[^"']+)["']|\]\((/(?:images|assets)/[^)\s]+)\)""", body):
+        p = next(s for s in src if s)
+        if not os.path.exists(os.path.join(ROOT, p.lstrip("/"))):
+            add("FAIL", "link-asset", f"이미지/파일 없음: {p}")
+
+    # ---- 도해 ----
+    svgs = re.findall(r"<svg\b[^>]*>", body)
+    for s in svgs:
+        if 'role="img"' not in s or "aria-label" not in s:
+            add("FAIL", "fig-a11y", "SVG에 role=img 또는 aria-label 없음")
+        if "viewBox" not in s:
+            add("WARN", "fig-viewbox", "SVG에 viewBox 없음 — 모바일에서 안 줄어듦")
+    if not svgs and not re.search(r"!\[|<img", body):
+        add("WARN", "fig-none", "도해·이미지가 하나도 없음")
+    ids = re.findall(r'<marker id="([^"]+)"', body)
+    if len(ids) != len(set(ids)):
+        add("FAIL", "fig-id-dup", "SVG marker id 중복 — 다른 도해의 화살표가 바뀜")
+    for img in re.findall(r"<img\b[^>]*>", body):
+        if "alt=" not in img:
+            add("FAIL", "fig-alt", "img에 alt 없음")
+    for m in re.findall(r"!\[([^\]]*)\]\(", body):
+        if not m.strip():
+            add("FAIL", "fig-alt", "마크다운 이미지에 대체 텍스트 없음")
+
+    # ---- 코드 블록 ----
+    fences = re.findall(r"^```(\S*)", body, re.M)
+    if len(fences) % 2:
+        add("FAIL", "code-unclosed", "닫히지 않은 코드 블록")
+    opens = fences[0::2]
+    if any(not f for f in opens):
+        add("WARN", "code-lang", f"언어 표시 없는 코드 블록 {sum(1 for f in opens if not f)}개")
+    long_lines = [l for blk in re.findall(r"```.*?```", body, re.S) for l in blk.splitlines() if len(l) > 100]
+    if long_lines:
+        add("WARN", "code-wide", f"100자 넘는 코드 줄 {len(long_lines)}개 — 모바일 가로 스크롤")
+
+    # ---- 문장·문체 ----
+    text = re.sub(r"<[^>]+>|`[^`]*`|\[([^\]]*)\]\([^)]*\)", r"\1", prose_nohtml)
+    lines = [l for l in text.splitlines() if l.strip() and not l.lstrip().startswith(("|", "#", "-", ">", "1", "2", "3", "4", "5", "6", "7", "8", "9"))]
+    sents = [s.strip() for l in lines for s in re.split(r"(?<=[다요까])\.\s+|(?<=[.?!])\s+", l) if len(s.strip()) > 5]
+    if sents:
+        avg = sum(map(len, sents)) / len(sents)
+        longs = [s for s in sents if len(s) > 120]
+        if avg > 60:
+            add("WARN", "rd-avg-sentence", f"평균 문장 길이 {avg:.0f}자 (권장 60자 이하)")
+        if len(longs) > 3:
+            add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
+    paras = [p for p in re.split(r"\n\s*\n", text) if p.strip() and not p.lstrip().startswith(("|", "```"))]
+    bigp = [p for p in paras if len(p) > 500]
+    if bigp:
+        add("WARN", "rd-long-paragraph", f"500자 넘는 문단 {len(bigp)}개")
+    polite = len(re.findall(r"습니다[.\s]", text))
+    if polite > 3:
+        add("WARN", "style-mixed", f"본문에 '~습니다' {polite}회 — 본문은 '~다' 체")
+    if re.search(r"(\b\S+\b) \1\b", text):
+        dup = re.search(r"(\b\S+\b) \1\b", text).group(0)
+        if not re.match(r"[\d.,]+ [\d.,]+", dup):
+            add("WARN", "style-dup-word", f"같은 단어 반복: '{dup}'")
+    if text.count("**") % 2:
+        add("WARN", "md-bold", "** 짝이 맞지 않음")
+    for bad in ["TODO", "TBD", "FIXME", "lorem", "CHART_BODY", "XXX"]:
+        if bad in body:
+            add("FAIL", "md-placeholder", f"남은 자리표시자: {bad}")
+
+    # ---- 기존 글과 겹침 ----
+    tags = set(re.findall(r"[^\[\],\s]+", fm.get("tags", "")))
+    worst = (0, "")
+    for other in glob.glob(os.path.join(ROOT, "_posts", "*.md")):
+        if os.path.samefile(other, path):
+            continue
+        ofm, _ = split_front_matter(open(other, encoding="utf-8").read())
+        ot = set(re.findall(r"[^\[\],\s]+", ofm.get("tags", "")))
+        if tags and ot:
+            j = len(tags & ot) / len(tags | ot)
+            if j > worst[0]:
+                worst = (j, os.path.basename(other))
+    if worst[0] >= 0.4:
+        add("WARN", "dup-topic", f"태그 유사도 {worst[0]:.2f}: {worst[1]} 와 주제가 겹칠 수 있음")
+
+    fails = sum(1 for x in r if x["level"] == "FAIL")
+    warns = sum(1 for x in r if x["level"] == "WARN")
+    stats = {
+        "chars": len(text), "h2": len(h2), "figures": len(svgs), "refs": len(ext),
+        "external_links": len(all_ext), "code_blocks": len(opens),
+        "tables": len(re.findall(r"^\|[-: |]+\|$", body, re.M)),
+        "measure_mentions": prose.count("실측"),
+    }
+    return {"file": os.path.relpath(path, ROOT), "score": max(0, 100 - 10 * fails - 3 * warns),
+            "fails": fails, "warns": warns, "stats": stats, "results": r, "external_urls": all_ext}
+
+
+def main():
+    args = sys.argv[1:]
+    if "--all" in args:
+        paths = sorted(p for p in glob.glob(os.path.join(ROOT, "_posts", "*.md")) if os.path.basename(p) >= "2026-11")
+        print("| 글 | 점수 | FAIL | WARN | 글자 | 도해 | 출처 |")
+        print("|---|---:|---:|---:|---:|---:|---:|")
+        for p in paths:
+            x = check(p)
+            s = x["stats"]
+            print(f"| {os.path.basename(p)[:40]} | {x['score']} | {x['fails']} | {x['warns']} | {s['chars']:,} | {s['figures']} | {s['refs']} |")
+        return 0
+    path = args[0]
+    x = check(path)
+    if "--json" in args:
+        print(json.dumps(x, ensure_ascii=False, indent=1))
+    else:
+        print(f"{x['file']}  점수 {x['score']}  (FAIL {x['fails']}, WARN {x['warns']})")
+        print("통계:", ", ".join(f"{k}={v}" for k, v in x["stats"].items()))
+        for it in x["results"]:
+            print(f"  [{it['level']}] {it['id']}: {it['msg']}")
+        print(f"외부 링크 {len(x['external_urls'])}개 — 컨테이너에서는 대부분 막혀 있으니 WebFetch로 직접 확인할 것")
+    return 1 if x["fails"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
