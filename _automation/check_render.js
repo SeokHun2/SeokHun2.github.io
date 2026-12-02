@@ -57,9 +57,12 @@ const { chromium, devices } = require('playwright');
         const rr = await p.request.get(h);
         if (rr.status() >= 400) add('FAIL', 'link', `내부 링크 ${h} → ${rr.status()}`);
       }
-      const figs = await p.$$('.page__content figure');
+      // 인라인 SVG 도해도 개별 스크린샷으로 남긴다 (2026-12-03: figure로 감싸지 않은 SVG가 빠졌음)
+      const figs = await p.$$('.page__content figure, .page__content > svg[role=img], .page__content p > svg[role=img]');
       for (let i = 0; i < figs.length; i++) await figs[i].screenshot({ path: `${outDir}/fig-${i + 1}.png` });
     }
+    // 테마의 intro 애니메이션이 끝난 뒤 찍는다 (2026-12-03: 모바일 스크린샷이 흐리게 찍혔음)
+    await p.waitForTimeout(1500);
     await p.screenshot({ path: `${outDir}/${name}.png` });
     await p.close();
   }
