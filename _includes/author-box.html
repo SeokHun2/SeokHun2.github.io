@@ -1,0 +1,14 @@
+{%- assign author = site.author -%}
+<section class="author-box" aria-label="작성자 소개">
+  <img class="author-box__avatar" src="{{ author.avatar | relative_url }}" alt="{{ author.name }}" width="64" height="64" loading="lazy" decoding="async">
+  <div class="author-box__body">
+    <p class="author-box__name">{{ author.name }} <span class="author-box__role">{{ author.bio }}</span></p>
+    <p class="author-box__text">직접 재현하고 측정한 결과를 바탕으로 QA·네트워크·AI 품질 이야기를 씁니다. 틀린 내용이나 궁금한 점은 <a href="{{ '/contact/' | relative_url }}">연락처</a>로 알려 주세요.</p>
+    <p class="author-box__links">
+      <a href="{{ '/about/' | relative_url }}">블로그 소개</a>
+      {%- for link in author.links limit: 2 %}
+      <a href="{{ link.url }}" rel="nofollow noopener noreferrer">{{ link.label }}</a>
+      {%- endfor %}
+    </p>
+  </div>
+</section>

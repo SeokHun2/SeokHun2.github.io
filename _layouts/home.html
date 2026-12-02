@@ -1,20 +1,88 @@
 ---
-layout: archive
+layout: default
 ---
 
-{{ content }}
-
-<h3 class="archive__subtitle">{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}</h3>
+{%- comment -%}
+  홈: 소개 + 카테고리 카드(첫 페이지만) → 최근 글 목록 + 오른쪽 사이드(소개·카테고리·태그).
+  글 목록은 jekyll-paginate(paginator)를 그대로 씁니다.
+{%- endcomment -%}
 
 {% if paginator %}
   {% assign posts = paginator.posts %}
 {% else %}
   {% assign posts = site.posts %}
 {% endif %}
+{% assign first_page = true %}
+{% if paginator and paginator.page > 1 %}{% assign first_page = false %}{% endif %}
 
-{% assign entries_layout = page.entries_layout | default: 'list' %}
-<div class="entries-{{ entries_layout }}">
-  {% include documents-collection.html entries=posts type=entries_layout %}
+<div id="main" role="main" class="home">
+
+  {% if first_page %}
+  <section class="home-hero">
+    <p class="home-hero__eyebrow">{{ site.title }} · 직접 재현하고 측정한 기술 기록</p>
+    <h1 class="home-hero__title">{{ page.title }}</h1>
+    <div class="home-hero__lead">{{ content }}</div>
+
+    <ul class="home-cats">
+      {% for c in site.data.categories %}
+        {% assign key = c[0] %}{% assign info = c[1] %}
+        {% assign count = site.categories[key].size | default: 0 %}
+        <li>
+          <a class="home-cat home-cat--{{ info.color }}" href="{{ info.url | relative_url }}">
+            <span class="home-cat__icon"><i class="{{ info.icon }}" aria-hidden="true"></i></span>
+            <span class="home-cat__name">{{ info.label }} <span class="home-cat__count">{{ count }}편</span></span>
+            <span class="home-cat__desc">{{ info.desc }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
+
+  <div class="home-grid">
+    <div class="home-main">
+      <h2 class="archive__subtitle">{% if first_page %}{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}{% else %}전체 글 · {{ paginator.page }} / {{ paginator.total_pages }} 페이지{% endif %}</h2>
+      <div class="entries-list">
+        {% include documents-collection.html entries=posts type="list" %}
+      </div>
+      {% include paginator.html %}
+    </div>
+
+    <aside class="home-aside" aria-label="블로그 정보">
+      <section class="side-card side-card--about">
+        <img class="side-card__avatar" src="{{ site.author.avatar | relative_url }}" alt="{{ site.author.name }}" width="56" height="56" loading="lazy" decoding="async">
+        <div>
+          <p class="side-card__name">{{ site.author.name }}</p>
+          <p class="side-card__bio">{{ site.author.bio }}</p>
+        </div>
+        <p class="side-card__text">QA 엔지니어 관점에서 테스트·네트워크·AI 기능을 직접 돌려 보고, 확인한 결과만 정리합니다.</p>
+        <p class="side-card__links"><a href="{{ '/about/' | relative_url }}">소개</a> · <a href="{{ '/contact/' | relative_url }}">연락처</a> · <a href="{{ '/feed.xml' | relative_url }}">RSS</a></p>
+      </section>
+
+      <section class="side-card">
+        <h2 class="side-card__title">카테고리</h2>
+        <ul class="side-list">
+          {% for c in site.data.categories %}
+            {% assign key = c[0] %}{% assign info = c[1] %}
+            <li><a href="{{ info.url | relative_url }}">{{ info.label }}</a><span>{{ site.categories[key].size | default: 0 }}</span></li>
+          {% endfor %}
+          <li><a href="{{ '/categories/' | relative_url }}">전체 아카이브</a><span>{{ site.posts.size }}</span></li>
+        </ul>
+      </section>
+
+      <section class="side-card">
+        <h2 class="side-card__title">자주 다룬 주제</h2>
+        {% capture tag_str %}{% for t in site.tags %}{{ t[1].size | prepend: "000" | slice: -3, 3 }}|{{ t[0] }}{% unless forloop.last %}§{% endunless %}{% endfor %}{% endcapture %}
+        {% assign sorted_tags = tag_str | split: "§" | sort | reverse %}
+        <ul class="side-tags">
+          {% for item in sorted_tags limit: 14 %}
+            {% assign tag_name = item | split: "|" | last %}
+            <li><a href="{{ '/tags/' | relative_url }}#{{ tag_name | slugify }}">{{ tag_name }}</a></li>
+          {% endfor %}
+        </ul>
+      </section>
+
+      {% include ad-slot.html slot="sidebar" %}
+    </aside>
+  </div>
 </div>
-
-{% include paginator.html %}

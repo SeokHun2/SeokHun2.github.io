@@ -1,17 +1,39 @@
-<div class="page__footer-follow">
-  <ul class="social-icons">
-    {% if site.footer.links %}
+<div class="footer-grid">
+  <section class="footer-col footer-col--brand">
+    <p class="footer-brand">{{ site.title }}</p>
+    <p class="footer-desc">QA · 네트워크 · AI 품질을 직접 재현하고 측정해 기록하는 개인 기술 블로그입니다.</p>
+    <ul class="social-icons">
       {% for link in site.footer.links %}
         {% if link.label and link.url %}
           <li><a href="{{ link.url }}" rel="nofollow noopener noreferrer"><i class="{{ link.icon | default: 'fas fa-link' }}" aria-hidden="true"></i> {{ link.label }}</a></li>
         {% endif %}
       {% endfor %}
-    {% endif %}
+      {% unless site.atom_feed.hide %}
+        <li><a href="{% if site.atom_feed.path %}{{ site.atom_feed.path }}{% else %}{{ '/feed.xml' | relative_url }}{% endif %}"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> RSS</a></li>
+      {% endunless %}
+    </ul>
+  </section>
 
-    {% unless site.atom_feed.hide %}
-      <li><a href="{% if site.atom_feed.path %}{{ site.atom_feed.path }}{% else %}{{ '/feed.xml' | relative_url }}{% endif %}"><i class="fas fa-fw fa-rss-square" aria-hidden="true"></i> {{ site.data.ui-text[site.locale].feed_label | default: "Feed" }}</a></li>
-    {% endunless %}
-  </ul>
+  <nav class="footer-col" aria-label="카테고리">
+    <p class="footer-title">카테고리</p>
+    <ul>
+      {% for c in site.data.categories %}
+        <li><a href="{{ c[1].url | relative_url }}">{{ c[1].label }} · {{ c[1].desc | split: ' · ' | first }}</a></li>
+      {% endfor %}
+      <li><a href="{{ '/categories/' | relative_url }}">전체 아카이브</a></li>
+      <li><a href="{{ '/tags/' | relative_url }}">태그</a></li>
+    </ul>
+  </nav>
+
+  <nav class="footer-col" aria-label="사이트 정보">
+    <p class="footer-title">사이트 정보</p>
+    <ul>
+      <li><a href="{{ '/about/' | relative_url }}">블로그 소개</a></li>
+      <li><a href="{{ '/contact/' | relative_url }}">연락처</a></li>
+      <li><a href="{{ '/privacy/' | relative_url }}">개인정보처리방침</a></li>
+      <li><a href="{{ '/privacy/#english' | relative_url }}">Privacy Policy (English)</a></li>
+    </ul>
+  </nav>
 </div>
 
-<div class="page__footer-copyright">&copy; {{ site.time | date: '%Y' }} <a href="{{ site.copyright_url | default: site.url }}">{{ site.copyright | default: site.title }}</a> &middot; <a href="{{ '/privacy/' | relative_url }}">개인정보처리방침</a> &middot; <a href="{{ '/privacy/#english' | relative_url }}">Privacy Policy</a></div>
+<div class="page__footer-copyright">&copy; {{ site.time | date: '%Y' }} <a href="{{ site.copyright_url | default: site.url }}">{{ site.copyright | default: site.title }}</a>. 글과 도해의 저작권은 작성자에게 있습니다.</div>

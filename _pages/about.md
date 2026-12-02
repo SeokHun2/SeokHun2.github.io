@@ -11,7 +11,7 @@ related: false
 ---
 
 <p class="hub-lead">
-  <strong>Huniverse</strong>는 QA와 네트워크를 공부하고 정리하는 기술 블로그입니다.
+  <strong>Huniverse</strong>는 QA와 네트워크, AI 품질을 공부하고 정리하는 기술 블로그입니다.
   새로 알게 된 개념을 그대로 옮겨 적기보다, <em>왜 그렇게 동작하는지</em>와 <em>어디서 자주 틀리는지</em>를 함께 남기는 것을 목표로 합니다.
 </p>
 
@@ -61,5 +61,7 @@ related: false
 - Notion — [hun2.notion.site](http://hun2.notion.site)
 - YouTube — [채널](https://youtube.com/channel/UCefvo-jzz86YXTLWRl0JDGA)
 - RSS — [feed.xml]({{ '/feed.xml' | relative_url }})
+
+오류 제보나 질문은 [연락처]({{ '/contact/' | relative_url }}) 페이지의 이메일로 보내 주세요.
 
 </div>

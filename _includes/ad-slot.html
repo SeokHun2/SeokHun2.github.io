@@ -1,0 +1,17 @@
+{%- comment -%}
+  수동 광고 자리. _config.yml 의 adsense.slots.<이름> 에 광고 단위 ID(숫자)를 넣어야만 출력됩니다.
+  비어 있으면 아무것도 출력하지 않으므로 빈 공간이나 레이아웃 흔들림이 생기지 않습니다.
+  사용: {% include ad-slot.html slot="in_article" %}
+{%- endcomment -%}
+{%- assign _slot_id = site.adsense.slots[include.slot] -%}
+{%- if site.adsense.client and _slot_id and _slot_id != "" and page.ads != false -%}
+<aside class="ad-slot ad-slot--{{ include.slot }}" aria-label="광고">
+  <span class="ad-slot__label">광고</span>
+  {%- if include.slot == "in_article" %}
+  <ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="{{ site.adsense.client }}" data-ad-slot="{{ _slot_id }}"></ins>
+  {%- else %}
+  <ins class="adsbygoogle" style="display:block" data-ad-client="{{ site.adsense.client }}" data-ad-slot="{{ _slot_id }}" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  {%- endif %}
+  <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</aside>
+{%- endif -%}
