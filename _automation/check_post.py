@@ -41,7 +41,8 @@ def check(path):
     raw = open(path, encoding="utf-8").read()
     fm, body = split_front_matter(raw)
     prose = strip_code(body)
-    prose_nohtml = re.sub(r"<figure.*?</figure>", "", prose, flags=re.S)
+    # 도해는 문단·문장 검사에서 뺀다: <figure>와 인라인 <svg>(안의 <style> 블록이 문단으로 세어지던 오탐, 2026-12-03·04)
+    prose_nohtml = re.sub(r"<figure.*?</figure>|<svg.*?</svg>", "", prose, flags=re.S)
     r = []
 
     def add(level, cid, msg):
@@ -154,7 +155,14 @@ def check(path):
         if len(longs) > 3:
             add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
     paras = [p for p in re.split(r"\n\s*\n", text) if p.strip() and not p.lstrip().startswith(("|", "```"))]
-    bigp = [p for p in paras if len(p) > 500]
+    # 목록(- , 1. )은 항목 하나를 한 문단으로 센다(참고 자료 목록 오탐, 2026-12-03·04)
+    units = []
+    for p in paras:
+        if re.match(r"\s*(?:[-*]|\d+\.)\s", p):
+            units += re.split(r"\n(?=\s*(?:[-*]|\d+\.)\s)", p)
+        else:
+            units.append(p)
+    bigp = [p for p in units if len(p) > 500]
     if bigp:
         add("WARN", "rd-long-paragraph", f"500자 넘는 문단 {len(bigp)}개")
     polite = len(re.findall(r"습니다[.\s]", text))
