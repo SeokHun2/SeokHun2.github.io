@@ -20,9 +20,13 @@ const { chromium, devices } = require('playwright');
     if (errs.length) add('FAIL', 'js-error', `${name}: ${errs[0]}`);
 
     const info = await p.evaluate(() => {
-      const out = { scroll: [document.documentElement.scrollWidth, window.innerWidth], svgOverflow: [], wideTables: 0, wideCode: 0, brokenImg: [] };
+      const out = { scroll: [document.documentElement.scrollWidth, window.innerWidth], svgOverflow: [], svgSmall: [], wideTables: 0, wideCode: 0, brokenImg: [] };
       document.querySelectorAll('.page__content svg[viewBox]').forEach((svg, i) => {
         const vb = svg.viewBox.baseVal;
+        // 화면에 실제로 보이는 글자 크기 = 글자 px × (그려진 폭 ÷ viewBox 폭)  (B-6 → L-012)
+        const k = vb.width ? svg.getBoundingClientRect().width / vb.width : 1;
+        const sizes = [...svg.querySelectorAll('text')].map(t => parseFloat(getComputedStyle(t).fontSize) * k).filter(x => x > 0);
+        if (sizes.length && Math.min(...sizes) < 8) out.svgSmall.push(`도해 ${i + 1}: 최소 ${Math.min(...sizes).toFixed(1)}px`);
         svg.querySelectorAll('text').forEach(t => {
           try {
             const bb = t.getBBox();
@@ -49,6 +53,7 @@ const { chromium, devices } = require('playwright');
     if (info.scroll[0] > info.scroll[1]) add('FAIL', 'h-scroll', `${name}: 페이지 가로 스크롤 (${info.scroll[0]} > ${info.scroll[1]})`);
     info.svgOverflow.slice(0, 5).forEach(m => add('FAIL', 'svg-text', `${name}: ${m}`));
     if (info.brokenImg.length) add('FAIL', 'img', `${name}: 깨진 이미지 ${info.brokenImg.join(', ')}`);
+    if (name === 'mobile' && info.svgSmall.length) add('WARN', 'svg-font', `모바일에서 도해 글자가 8px 미만: ${info.svgSmall.join(', ')}`);
     if (name === 'mobile' && info.wideTables) add('WARN', 'table-scroll', `모바일에서 표 ${info.wideTables}개가 옆으로 스크롤됨`);
     if (name === 'mobile' && info.wideCode > 3) add('WARN', 'code-scroll', `모바일에서 코드 블록 ${info.wideCode}개가 옆으로 스크롤됨`);
 
