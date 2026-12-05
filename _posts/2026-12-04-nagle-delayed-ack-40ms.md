@@ -91,7 +91,7 @@ date: 2026-12-04 07:50:00 +0900
   <line class="nd-ack" x1="450" y1="240" x2="72" y2="262" marker-end="url(#nd-arr)"/>
   <text class="nd-r" x="250" y="240" text-anchor="middle">⑤ 40ms 뒤에야 ACK</text>
   <line class="nd-msg" x1="70" y1="276" x2="448" y2="298" marker-end="url(#nd-ar)"/>
-  <text class="nd-t" x="250" y="280" text-anchor="middle">⑥ 이제 본문 100B 전송</text>
+  <text class="nd-t" x="250" y="271" text-anchor="middle">⑥ 이제 본문 100B 전송</text>
   <line class="nd-msg" x1="450" y1="312" x2="72" y2="334" marker-end="url(#nd-ar)"/>
   <text class="nd-t" x="250" y="316" text-anchor="middle">⑦ 응답 100B</text>
   <text class="nd-s" x="260" y="386" text-anchor="middle">실측 중앙값: Nagle 켬 44.0ms · TCP_NODELAY 0.04ms</text>
