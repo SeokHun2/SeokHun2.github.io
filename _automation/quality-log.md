@@ -17,6 +17,7 @@
 
 | 날짜 | 글 | 정적 점수 | 화면 FAIL | 도해 | 출처 |
 |---|---|---:|---:|---:|---:|
+| 2026-12-06 | 뮤테이션 테스트로 테스트 검출력 재기 (QA) | 100 | 0 | 2 | 8 |
 | 2026-12-05 | LLM 평가 점수의 오차 막대·대응 비교 (AI) | 100 | 0 | 1 | 5 |
 | 2026-12-04 | Nagle과 지연 ACK의 40ms 교착 (Network) | 97 | 0 | 1 | 8 |
 | 2026-12-03 | 부하 테스트 p99와 coordinated omission (QA) | 97 | 0 | 2 | 8 |
@@ -29,6 +30,42 @@
 | 2026-11-27 | TIME_WAIT과 포트 고갈 (Network) | 97 | — | 0 | 6 |
 
 11-27 ~ 12-02의 앞 6편은 검사기를 만들기 전에 게시된 글이며, 2026-12-02에 소급해서 잰 기준선이다.
+
+---
+
+## 2026-12-06 · QA · 커버리지 100%인데 버그를 놓치는 테스트 — 뮤테이션 테스트로 검출력 재기
+
+- 정적 검사: 점수 100 (FAIL 0, WARN 0) / 화면 검사: FAIL 0, WARN 0 (새 svg-line-text 검사 포함)
+- 지난 시도 확인:
+  1. (L-013) 표 머리글 4글자 이내로 처음부터 → 적용함. 표 6개 모두 머리글 1~4글자("커버", "변이", "결함", "같음"). 첫 빌드부터 모바일 table-scroll 0개(지난 글 첫 빌드는 5개). 표 폭은 6개 모두 scrollWidth 354 = clientWidth 354.
+  2. (B-5) 1차 출처 5개 이상 + 인용 수치마다 원문 문장 기록 → 적용함. 참고 자료 8개. 원문 문장(WebFetch가 125자 이하 원문 조각으로 준 것만, 요약은 쓰지 않음):
+     - ACH 논문 초록: "10,795 Android Kotlin classes in 7 software platforms deployed by Meta", "from which it generated 9,095 mutants and 571 privacy-hardening test cases.", "engineers accepted 73% of its tests,", "judging 36% to privacy relevant." (첫 응답은 초록을 의역해 줘서 쓰지 않고 HTML 판에서 조각을 다시 받음, L-009)
+     - Meta 블로그: "this approach achieves high precision (0.79) and recall (0.47) – rising to 0.95 and 0.96 with simple preprocessing", "Determining whether a mutant is equivalent or not is known to be mathematically undecidable", "Traditional mutation testing generates a very large number of mutants, making it computationally expensive"
+     - Google 논문 초록: "more than 500,000,000 tests are executed on a daily basis.", "Mutation testing is done incrementally, mutating only changed code during code review", "limiting the number of mutants per line and per code review process", "Evaluation in a code-review-based setting with more than 24,000 developers"
+     - Just 외 FSE 2014: "Our experiments used 357 real faults in 5 open-source applications", "statistically significant correlation between mutant detection and real fault detection", "independently of code coverage"
+     - Python round: "if two multiples are equally close, rounding is done toward the even choice"
+     - pytest.raises(설치한 9.2.0 docstring과 문서 둘 다): "tested against the string representation of the exception ... using re.search"
+     - mutmut 3.10.0 README(설치 패키지 METADATA): "If you want to mutate code outside of functions, you can try using mutmut 2", `# pragma: no mutate`, `do_not_mutate_patterns`, `mutate_only_covered_lines`
+- 이번에 발견한 문제와 원인:
+  - [화면, 직접 리뷰] 흐름도의 "생존" 화살표가 가운데 상자("변이 1개 적용")를 가로질렀다. svg-text 검사는 글자끼리 겹침만 봐서 못 잡음 → 결과 상자를 나란히 두고 다시 그림. 이 유형을 check_render.js에 추가(아래).
+  - [리뷰] B1 효과 예로 "`20000`을 `20001`로 바꾼 변이가 새로 죽었다"고 썼는데, 그 변이는 B1에서도 살아남았다. 살아남은 변이 목록과 대조해 "5000 → 5001"로 고침 (L-014 확장).
+  - [리뷰] "나머지 9개는 모두 값이 틀리는 결함"은 틀림(0원 주문 거부는 예외를 낸다) → 문장 고침.
+  - [리뷰] "XX...XX 변이는 이런 확인을 찾으려고 만든 것"은 도구의 의도를 확인하지 않은 문장 → 관찰한 사실로 바꿈(고정 원칙 1). Meta 블로그의 "다섯 가지 장벽 중 하나"도 어느 장벽인지 원문 조각으로 확인 못 해 "지적한다"로 낮춤.
+  - [실측, L-007] 글의 toml 블록이 실제 pyproject.toml과 줄바꿈이 달랐다 → 파일을 글과 같게 고쳐 전 단계 다시 실행. 변이 점수·결함 검출은 그대로였고 실행 시간은 1.57~1.70초 → 1.60~1.94초로 흔들려 마지막 실행 값으로 적음.
+  - [화면] 코드 글꼴의 합자 때문에 `<=`가 ≤, `!=`가 ≠로 보인다(사이트 CSS). 설정 파일은 바꾸지 않고 보고에 제안만.
+  - [화면] toml 블록 1개만 모바일 스크롤(설정 키 `pytest_add_cli_args_test_selection`이 34칸이라 줄일 수 없음). code-scroll 기준(4개 이상) 아래.
+- 플레이북·검사기 변경:
+  - check_render.js에 svg-line-text(WARN) 추가: 화살표(marker가 달린 line·path)가 글자 상자 안을 지나거나 다른 rect 안으로 4px 넘게 들어가면 경고. 눈금선·기준선은 일부러 글자 뒤를 지나는 경우가 많아 marker 없는 선은 뺐다(처음 판은 12-02 RAG 눈금선 4건, 12-03 목표선 1건을 잡아 오탐이었다). 오늘 글의 옛 흐름도를 시험 페이지로 띄워 잡히는 것을 확인. 11-27 ~ 12-06 글 11편에 돌린 결과 12-04 Nagle 도해의 "⑥" 글자가 화살표에 걸친 1건만 나왔고 실제로 닿아 있어 정정(y 280 → 271).
+  - L-014 확장(예로 든 변이·케이스도 출력 목록과 대조), L-015 추가.
+- 주간 점검(일요일):
+  - `check_post.py --all`: 11편 모두 FAIL 0. 점수 88~100(12-01 DNS 글 88이 최저, 문단·문장 길이 WARN).
+  - 지난 7일 글(11-30 ~ 12-06) 화면 검사: 모두 FAIL 0. WARN은 표·코드 스크롤(11-30·12-01·12-02·12-03·12-04)과 svg-font(12-02 두 편·12-03, 5.0px).
+  - 정정: 12-04 Nagle 도해 글자 위치 1건(위). 사실 오류는 이번에 새로 찾지 못했다. 다만 지난 글의 사실을 출처와 다시 대조하지는 않았고 자동 검사와 도해 확인만 했다.
+  - B-8(옛 도해 5개 다시 그리기): 다시 그리기로 정함. 다만 도해 5개(3편)를 한 번에 그리면 게시가 늦어져, 12-13 주간 점검부터 일요일마다 한 편씩(12-03 → 12-02 RAG → 12-02 케이스 설계) 정정한다.
+  - 학습된 규칙 15개(25개 이하), 중복 없음.
+- 다음 글에서 시도:
+  1. (L-015 확인) 도해의 화살표를 상자 가장자리에서 시작·끝나게 그려서, 첫 빌드에서 svg-line-text 0건.
+  2. (B-9) 다음 AI 글에서 시뮬레이션이 아닌 실제 실행 결과(로컬에서 돌릴 수 있는 작은 모델이나 지난 RAG 실측 재실행)를 하나 이상 넣는다.
 
 ---
 
