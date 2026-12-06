@@ -14,6 +14,7 @@ import glob
 import json
 import os
 import re
+import unicodedata
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -142,6 +143,19 @@ def check(path):
     long_lines = [l for blk in re.findall(r"```.*?```", body, re.S) for l in blk.splitlines() if len(l) > 100]
     if long_lines:
         add("WARN", "code-wide", f"100자 넘는 코드 줄 {len(long_lines)}개 — 모바일 가로 스크롤")
+    # L-011: text 블록이 아닌 코드는 표시 폭 35칸(한글 2칸) 안에서 써야 모바일에서 스크롤이 없다.
+    # 2026-12-07 추가: 첫 초안의 38~40칸 줄 3개를 화면 검사(code-scroll, 4개 이상)가 못 잡았다.
+    # 기준은 37칸 초과: 12-04 글의 36·37칸 줄 2개는 모바일 화면 검사에서 스크롤이 없었다(오탐 방지).
+    mob = []
+    for lang, blk in re.findall(r"^```(\S*)\n(.*?)^```", body, re.S | re.M):
+        if lang in ("text", ""):
+            continue
+        for l in blk.splitlines():
+            w = sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in l)
+            if w > 37:
+                mob.append((w, l.strip()))
+    if mob:
+        add("WARN", "code-mobile", f"표시 폭 37칸 넘는 코드 줄 {len(mob)}개(최장 {max(mob)[0]}칸) — L-011")
 
     # ---- 문장·문체 ----
     text = re.sub(r"<[^>]+>|`[^`]*`|\[([^\]]*)\]\([^)]*\)", r"\1", prose_nohtml)
