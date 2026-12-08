@@ -91,6 +91,16 @@ def check(path):
     if re.search(r"^#{1} ", prose, re.M):
         add("WARN", "st-h1", "본문에 # (h1) 제목이 있음 — 레이아웃 제목과 중복")
 
+    # ---- 주니어 눈높이 (QA·Network, 2026-12-09 이후 글, 플레이북 L-020) ----
+    if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09":
+        intro = body.split("\n## ", 2)[1] if body.count("\n## ") >= 2 else body
+        if not re.search(r"이 글을 읽고 나면|읽고 나면 할 수 있는", intro):
+            add("WARN", "jr-goal", "들어가며에 '이 글을 읽고 나면 할 수 있는 것' 목록 없음")
+        if not any(("용어" in h) for h in h2):
+            add("WARN", "jr-glossary", "'먼저 알아둘 용어' 절 없음")
+        if not any(("더 깊이" in h) for h in h2):
+            add("WARN", "jr-deeper", "심화 내용을 모은 '더 깊이' 절 없음")
+
     # ---- 출처 ----
     refs_part = body.split("## 참고", 1)[1] if "## 참고" in body else ""
     refs_part = refs_part.split("\n## ", 1)[0]
