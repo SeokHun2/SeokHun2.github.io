@@ -91,7 +91,7 @@ def check(path):
     if re.search(r"^#{1} ", prose, re.M):
         add("WARN", "st-h1", "본문에 # (h1) 제목이 있음 — 레이아웃 제목과 중복")
 
-    # ---- 주니어 눈높이 (QA·Network, 2026-12-09 이후 글, 플레이북 L-020) ----
+    # ---- 주니어 눈높이 (QA·Network, 2026-12-09 이후 글, 플레이북 U-2) ----
     if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09":
         intro = body.split("\n## ", 2)[1] if body.count("\n## ") >= 2 else body
         if not re.search(r"이 글을 읽고 나면|읽고 나면 할 수 있는", intro):
@@ -176,6 +176,9 @@ def check(path):
         longs = [s for s in sents if len(s) > 120]
         if avg > 60:
             add("WARN", "rd-avg-sentence", f"평균 문장 길이 {avg:.0f}자 (권장 60자 이하)")
+        # U-2 주니어 눈높이: 평균 40자 안팎. 45자 초과면 경고(2026-12-09 추가, 그날 글 29.8자)
+        if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09" and avg > 45:
+            add("WARN", "jr-sentence", f"평균 문장 길이 {avg:.0f}자 (주니어 눈높이 권장 45자 이하, U-2)")
         if len(longs) > 3:
             add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
     paras = [p for p in re.split(r"\n\s*\n", text) if p.strip() and not p.lstrip().startswith(("|", "```"))]
