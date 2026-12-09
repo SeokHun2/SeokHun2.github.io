@@ -181,6 +181,19 @@ def check(path):
             add("WARN", "jr-sentence", f"평균 문장 길이 {avg:.0f}자 (주니어 눈높이 권장 45자 이하, U-2)")
         if len(longs) > 3:
             add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
+    # 근거 없는 일반화 의심 (2026-12-10 추가, 고정 원칙 1). 12-09 "원인이 시간인 경우가 많다",
+    # 12-10 "경우가 많다"·"보통"·"많이 쓰는" 4곳을 리뷰로 잡았다. 실측·출처가 같은 문장에 있으면 뺀다.
+    if os.path.basename(path) >= "2026-12-10":
+        gen_pat = re.compile(r"경우가 많|대부분|흔히|일반적으로|보통 |많이 쓰|널리 쓰")
+        gen = []
+        for l in text.splitlines():
+            if l.lstrip().startswith(("|", "#", "- [")):
+                continue
+            for s_ in re.split(r"(?<=[다요까])\.\s+", l):
+                if gen_pat.search(s_) and not re.search(r"실측|원문|문서에|에 따르면|RFC|https?://|\d+\s*(?:회|개|%|건|편|ms|초)", s_):
+                    gen.append(s_.strip()[:40])
+        if gen:
+            add("WARN", "fact-generalize", f"근거 없는 일반화 의심 {len(gen)}곳 — 출처·실측을 붙이거나 관찰한 사실로: {gen[:3]}")
     paras = [p for p in re.split(r"\n\s*\n", text) if p.strip() and not p.lstrip().startswith(("|", "```"))]
     # 목록(- , 1. )은 항목 하나를 한 문단으로 센다(참고 자료 목록 오탐, 2026-12-03·04)
     units = []
