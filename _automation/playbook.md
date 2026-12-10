@@ -50,7 +50,7 @@
 | 1 | 카테고리 순환(QA → Network → AI)으로 다음 카테고리를 정하고, 기존 글과 겹치지 않는 주제를 고른다. AI 날은 화제의 AI 오픈소스·트렌드 우선(U-1) | WebSearch, `gh api search/repositories` |
 | 2 | 1차 자료를 찾아 인용·수치를 확인하고, 컨테이너 안에서 재현 가능한 실측을 만든다 | WebFetch(web-fetch 에이전트), Python, 로컬 서버 |
 | 3 | 기존 글 형식대로 작성한다. 인라인 SVG 도해 1개 이상. QA·Network는 주니어 눈높이(U-2) | — |
-| 4 | 정적 검사 → 빌드 → 화면 검사. FAIL은 고치고 다시 | `check_post.py`, `build.sh`, `check_render.js` |
+| 4 | 정적 검사 → 빌드 → 화면 검사 → 인용 대조. FAIL은 고치고 다시 | `check_post.py`, `build.sh`, `check_render.js`, `quote_check.py` |
 | 5 | master에 push, 커밋의 check-runs(build/deploy) 성공 확인 | `gh api` |
 | 6 | 회고: 점수·문제·원인을 `quality-log.md`에 한 줄로, 배운 것은 아래 규칙으로 | — |
 | 7 | 자동화할 수 있는 규칙은 검사기에 넣고, 검사기 자체를 바꿨으면 지난 글 전체에 돌려 오탐을 확인 | `check_post.py --all` |
@@ -68,7 +68,7 @@
 - **L-004** (2026-12-02) 한 글에 SVG가 여러 개면 `<style>` 클래스와 `<marker id>`에 도해별 접두어(`rg-`, `rc-` 등)를 붙인다. 같은 id가 두 번 나오면 뒤 도해의 화살표가 앞 정의로 바뀐다 — `[자동]` fig-id-dup, 글자 겹침·넘침은 `[자동]` svg-text.
 - **L-005** (2026-12-02) 빌드는 반드시 `_automation/build.sh`로. 그냥 `bundle install`하면 github-pages 170 / jekyll 3.6.2로 풀려 빌드가 깨지고, `LANG`이 없으면 Sass가 비ASCII에서 죽는다.
 - **L-006** (2026-12-02) 컨테이너에서 대부분의 외부 호스트(arxiv, rfc-editor, MDN, playwright.dev, seokhun2.github.io)가 막혀 있다. 출처 확인은 web-fetch 에이전트로 하고, 인용한 숫자·문장을 원문 그대로 받아 대조한다.
-- **L-007** (2026-12-02, 리뷰에서 발견) 다른 글이나 명령 출력을 본문에 인용할 때는 원문을 `grep -F`로 찾아 실제로 있는 문자열인지 확인한다. 기억으로 쓴 `; <<>> DiG` 한 줄이 원문에 없었다. 코드를 모바일 폭에 맞게 줄였으면 줄인 코드로 다시 실행하고, 글의 코드 블록이 실행한 파일 안에 그대로 있는지 확인한다(2026-12-04, pytest 블록).
+- **L-007** (2026-12-02, 리뷰에서 발견) 다른 글이나 명령 출력을 본문에 인용할 때는 원문을 `grep -F`로 찾아 실제로 있는 문자열인지 확인한다. 기억으로 쓴 `; <<>> DiG` 한 줄이 원문에 없었다. 코드를 모바일 폭에 맞게 줄였으면 줄인 코드로 다시 실행하고, 글의 코드 블록이 실행한 파일 안에 그대로 있는지 확인한다(2026-12-04, pytest 블록). — `[자동 보조]` `python3 _automation/quote_check.py <글> <실측 폴더·파일>...`(코드·출력 블록 줄 대조, 2026-12-11).
 - **L-008** (2026-12-02) 표본이 작은 실측(문항 수십 개)은 "1건 = 몇 %p"를 적고, 설정 비교는 문항별 이김/짐으로 함께 보인다. 평균 차이만으로 결론 내지 않는다.
 - **L-009** (2026-12-04, tcp(7) 인용) web-fetch 에이전트가 "잘림" 또는 "요약"이라고 밝힌 부분은 인용하지 않는다. 같은 URL을 offset으로 다시 받아 원문 문장을 확인한다. 첫 보고의 요약은 TCP_CORK가 없다고 잘못 말했다.
 - **L-010** (2026-12-04) 컨테이너에 tcpdump·ss·ip가 없고 apt로도 못 깐다. 세그먼트 수·ACK 타임아웃·RTT는 `getsockopt(IPPROTO_TCP, TCP_INFO)`(Linux `struct tcp_info`: `tcpi_ato` 오프셋 12, `tcpi_segs_out` 136), 시스템 호출과 소켓 옵션은 `strace -f -s 8 -e trace=setsockopt,write`로 본다.
@@ -84,6 +84,7 @@
 - **L-019** (2026-12-08) 컨테이너에서 PyPI·npm 레지스트리는 열려 있고 Hugging Face는 막혀 있다. 실제 임베딩 모델은 Chroma S3의 all-MiniLM-L6-v2 ONNX(`chroma-onnx-models.s3.amazonaws.com/all-MiniLM-L6-v2/onnx.tar.gz`)를 onnxruntime·tokenizers로 돌릴 수 있다(2만 2천 문단 99초). npm으로 받은 PGlite 실행은 자동 모드 권한 검사에서 거부됐다 — 우회하지 말고 파이썬 대체로 재현한 뒤 본문에 무엇을 돌리지 않았는지 적는다.
 - **L-020** (2026-12-09, 시간대 글) 실행 시각·시간대·환경 설정에 따라 결과가 바뀌는 출력(지금 시각 기준 테스트, `date`, 커널 설정)은 그 값을 같은 출력 파일에 함께 찍어 남기고(`date; 명령`), 본문에는 그 실행 시각을 적는다. 글을 고치며 코드 파일을 바꿨으면, 그 파일을 읽는 다른 실측(grep 줄 번호 등)도 다시 돌린다. U-2 문장 길이는 `[자동]` jr-sentence(QA·Network 평균 45자 초과 WARN).
 - **L-021** (2026-12-10, 인증서 글) 원인을 주장하는 문장("브라우저는 AIA로 받아 와서 성공한다")에는 **원인만 끈 대조 실행**을 붙인다(AIA 서버를 끄자 실패, 로그 0줄). 입력(인증서·데이터)을 다시 만들었으면 그것에 기대는 설정(신뢰 저장소 등)도 다시 한다 — 인증서를 새로 만든 뒤 옛 루트가 남은 NSS 때문에 5개가 모두 같은 오류로 실패했다. "전부 같은 결과"는 실험 설정 문제부터 의심한다. 근거 없는 일반화("경우가 많다", "보통", "대부분")는 관찰한 사실이나 출처로 바꾼다 — `[자동]` fact-generalize(2026-12-10 이후 글, WARN).
+- **L-022** (2026-12-11, PyBot 글) 새로 받은 패키지의 **실행**은 자동 모드 권한 검사가 거부할 수 있다. graphify는 설치 명령에서, PyBot(`pybot-hf`)은 설치는 되고 실행에서 "Undermining Oversight"로 거부됐다(12-08 PGlite도 같음). hnswlib·onnxruntime 같은 라이브러리 import는 됐다. 트렌드 후보는 설치 직후 `--version` 같은 무해한 실행을 먼저 해 보고, 거부되면 같은 일을 다른 방법(파이썬 import 등)으로 하지 말고 정적 분석(`ast.parse`, 파일 읽기)이나 다른 후보로 바꾼 뒤 본문에 "측정 안 함"과 이유를 적는다. 다른 GitHub 저장소는 세션 범위 밖이므로 저장소 사실은 GitHub 검색 API(`search/repositories -f q='repo:owner/name'`)와 PyPI JSON(`pypi.org/pypi/<이름>/json`의 README·메타데이터)으로 확인한다.
 
 ## 개선 백로그 (다음 글들에서 시도)
 
