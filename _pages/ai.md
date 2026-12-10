@@ -26,6 +26,18 @@ classes: wide
 
 <div class="hub-section" markdown="1">
 
+## 이 페이지에 대하여 {#about}
+
+LLM과 RAG는 같은 요청에도 결과가 매번 조금씩 다르기 때문에, "잘 되는 것 같다"만으로는 품질을 관리할 수 없습니다. 이곳에서는 그 모호함을 숫자와 판정 규칙으로 바꾸는 방법을 다룹니다. 질문과 정답으로 꾸린 골든셋을 만들고, Recall·MRR 같은 검색 지표와 정확도·신뢰구간 같은 생성 지표를 정하고, 그 결과를 pytest 회귀 테스트로 묶어 변화를 감시하는 흐름입니다. 프롬프트 작성법처럼 사람이 결과를 읽는 데 필요한 기본기도 같이 정리합니다.
+
+처음 오셨다면 [RAG 검색 품질을 테스트로 고정하기]({% post_url 2026-12-02-rag-retrieval-eval-golden-set-korean-chunking %}) → [LLM 평가 점수 3%p 차이는 진짜일까]({% post_url 2026-12-05-llm-eval-error-bars-paired-sample-size %}) → [벡터 검색이 정답 문서를 빠뜨릴 때]({% post_url 2026-12-08-vector-search-hnsw-recall-filter %}) 순서를 권합니다. 검색을 재고, 그 점수의 오차를 읽고, 인덱스 내부에서 생기는 누락까지 내려가는 순서입니다. 처음 시작하시는 분은 [AI 프롬프트 작성법]({% post_url 2025-03-24-AISKill %})을 먼저 읽어도 좋습니다.
+
+측정은 Linux 컨테이너와 macOS에서 Python 3.13, numpy·scipy·pytest, onnxruntime과 pgvector·HNSW를 사용해 했습니다. 골든셋 규모가 34문항·문서 6편처럼 작은 실험이므로, 지표는 절대값보다 설정을 바꿨을 때의 변화 폭으로 읽는 것이 안전합니다. 이 한계도 각 글에 명시해 두었습니다.
+
+</div>
+
+<div class="hub-section" markdown="1">
+
 ## LLM 평가 {#llm-eval}
 
 출력이 매번 달라지는 시스템을 어떻게 판정할지 다룹니다.

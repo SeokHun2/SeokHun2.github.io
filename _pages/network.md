@@ -27,6 +27,18 @@ classes: wide
 
 <div class="hub-section" markdown="1">
 
+## 이 페이지에 대하여 {#about}
+
+네트워크 문제는 "느리다"는 말에서 시작해 "어느 계층에서, 무엇이, 몇 밀리초를 더했는가"로 끝나야 합니다. 이곳에서는 애플리케이션 코드는 그대로인데 응답 시간만 바뀌는 상황을 중심으로 기록합니다. TCP의 연결·종료 과정과 커널 설정, HTTP 버전에 따른 전송 방식, DNS와 TLS처럼 요청이 나가기 전에 거치는 단계, 그리고 그 단계를 눈으로 확인하는 패킷 분석 절차입니다. 증상 → 가설 → 확인 명령 → 측정값 → 처방 순서로 정리합니다.
+
+처음 오셨다면 [TIME_WAIT과 포트 고갈]({% post_url 2026-11-27-time-wait-and-port-exhaustion %}) → [Nagle과 지연 ACK의 40ms]({% post_url 2026-12-04-nagle-delayed-ack-40ms %}) → [listen backlog와 SYN 드롭]({% post_url 2026-12-07-listen-backlog-syn-drop %}) 순서를 권합니다. 연결을 맺고(backlog), 보내고(Nagle), 끊는(TIME_WAIT) 세 지점에서 생기는 대표적인 지연을 차례로 보게 됩니다. 그 뒤에 [HTTP/1.1·HTTP/2·HTTP/3 비교]({% post_url 2026-11-29-http-keepalive-h2-h3-hol-blocking %}), [DNS TTL과 캐시]({% post_url 2026-12-01-dns-lookup-path-ttl-cache-deploy-qa %}), [TLS 인증서 체인]({% post_url 2026-12-10-tls-certificate-chain-name-expiry %})를 읽으면 배포·환경 전환에서 생기는 문제까지 이어집니다.
+
+측정은 Linux 컨테이너와 macOS에서 curl 8.x, `ss`·`nstat`, tcpdump·Wireshark, Python 3.13의 `socket`·`http.server`, Node.js 22로 했습니다. 지연 수치는 하드웨어와 커널 버전에 따라 달라지므로, 본문의 값은 "이 설정에서 이런 차이가 난다"는 방향으로 읽고 직접 재현해 보시길 권합니다. 재현에 쓴 스크립트와 설정값도 글마다 함께 적어 두었습니다.
+
+</div>
+
+<div class="hub-section" markdown="1">
+
 ## TCP/IP & HTTP {#tcpip}
 
 3-way handshake부터 혼잡 제어, TIME_WAIT, HTTP/1.1과 HTTP/2 · HTTP/3의 차이까지 —
@@ -70,7 +82,7 @@ Wireshark와 tcpdump로 실제 트래픽을 보고 읽는 연습을 기록합니
 **아직 Network 카테고리로 발행된 글이 없습니다.**
 
 새 글은 front matter에 `categories: [Network]` 를 넣으면 이 목록과 상단 **Network** 메뉴에 자동으로 모입니다.
-그동안 쌓아둔 Unity · VR · 게임 기획 글은 [전체 아카이브]({{ '/categories/' | relative_url }})에서 볼 수 있습니다.
+그 밖의 글은 [전체 아카이브]({{ '/categories/' | relative_url }})에서 볼 수 있습니다.
 </div>
 {% endif %}
 
