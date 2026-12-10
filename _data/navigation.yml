@@ -9,13 +9,12 @@ main:
   - title: "AI"
     url: /ai/
     description: "LLM 평가 · RAG · AI 기능 QA"
-  - title: "Archive"
-    url: /categories/
-    description: "전체 글 모아보기"
-  - title: "Tags"
-    url: /tags/
   - title: "About"
     url: /about/
+    description: "누가 무엇을 어떤 환경에서 기록하는지"
+  - title: "Contact"
+    url: /contact/
+    description: "오류 제보 · 질문 · 협업 문의"
 
 # 사이드바 / 문서형 내비게이션
 docs:
@@ -48,11 +47,5 @@ docs:
     children:
       - title: "전체 카테고리"
         url: /categories/
-      - title: "Unity · VR"
-        url: /categories/#unity
-      - title: "게임 기획"
-        url: /categories/#gamedesign
-      - title: "알고리즘 · 정보처리기사"
-        url: /categories/#algorithm
       - title: "태그 모음"
         url: /tags/

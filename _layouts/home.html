@@ -39,6 +39,22 @@ layout: default
   </section>
   {% endif %}
 
+  {% if first_page and page.featured %}
+  <section class="home-featured" aria-labelledby="home-featured-title">
+    <h2 class="home-featured__title" id="home-featured-title">먼저 읽어 볼 글</h2>
+    <p class="home-featured__lead">QA · Network · AI에서 각각 두 편씩 골랐습니다. 문제 상황에서 원인을 좁혀 가는 과정과 그때 쓴 명령·코드·측정값을 담았습니다.</p>
+    <div class="entries-list">
+      {% for slug in page.featured %}
+        {% assign featured_post = site.posts | where: "slug", slug | first %}
+        {% if featured_post %}
+          {% assign post = featured_post %}
+          {% include archive-single.html type="list" %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
   <div class="home-grid">
     <div class="home-main">
       <h2 class="archive__subtitle">{% if first_page %}{{ site.data.ui-text[site.locale].recent_posts | default: "Recent Posts" }}{% else %}전체 글 · {{ paginator.page }} / {{ paginator.total_pages }} 페이지{% endif %}</h2>

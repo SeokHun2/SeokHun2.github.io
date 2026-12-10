@@ -2,9 +2,27 @@
 layout: home
 author_profile: false
 title: "QA · Network · AI 엔지니어링 노트"
+featured:
+  - test-case-design-equivalence-boundary-state-transition
+  - mutation-testing-coverage-mutmut
+  - listen-backlog-syn-drop
+  - tls-certificate-chain-name-expiry
+  - rag-retrieval-eval-golden-set-korean-chunking
+  - vector-search-hnsw-recall-filter
 ---
 
 <p>
-  테스트를 어떻게 설계할지, 실패는 왜 일어났는지, 패킷과 모델 출력은 무엇을 말해주는지.
-  명령어와 코드, 실측 결과를 함께 남겨 그대로 따라 해 볼 수 있게 씁니다.
+  소프트웨어 품질을 확인하는 일을 하면서 만난 문제를 직접 재현해 기록하는 블로그입니다.
+  테스트를 어떻게 설계할지, 실패는 왜 일어났는지, 패킷과 모델 출력은 무엇을 말해 주는지 —
+  결론만 적지 않고 <strong>명령어·코드·로그·측정값</strong>을 함께 남깁니다.
+  같은 환경에서 그대로 따라 해 보면 같은 결과를 볼 수 있게 쓰는 것이 이 블로그의 규칙입니다.
+</p>
+
+<p>
+  글마다 측정에 쓴 환경을 표로 밝힙니다. Linux 컨테이너와 macOS에서 Python 3.12·3.13과 pytest,
+  curl 8.x, Node.js 22, Playwright, Wireshark·tcpdump, k6·wrk2, mutmut를 주로 사용합니다.
+  실험 규모가 작아 일반화하기 어려운 부분은 숨기지 않고 글마다 <em>한계</em>로 적어 둡니다.
+  다루는 범위는 <a href="{{ '/qa/' | relative_url }}">QA</a> ·
+  <a href="{{ '/network/' | relative_url }}">Network</a> ·
+  <a href="{{ '/ai/' | relative_url }}">AI</a> 세 갈래이고, 각 페이지에 읽는 순서를 정리해 두었습니다.
 </p>

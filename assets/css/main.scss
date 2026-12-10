@@ -1238,6 +1238,27 @@ $cat-colors: (
   }
 }
 
+.home-featured {
+  margin: 0 0 2em;
+  padding-bottom: 1.2em;
+  border-bottom: 1px solid $border-color;
+
+  &__title {
+    margin: 0 0 0.35em;
+    font-size: 1.18em;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  &__lead {
+    margin: 0 0 1.1em;
+    font-size: 0.9em;
+    color: $muted-text-color;
+    word-break: keep-all;
+    max-width: 60em;
+  }
+}
+
 .home-cats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

@@ -1,5 +1,8 @@
 <!-- start custom head snippets -->
 
+<!-- 색인 제외: front matter에 noindex: true 를 넣은 페이지(태그·검색·404·앱 개인정보처리방침) -->
+{% if page.noindex %}<meta name="robots" content="noindex, follow">{% endif %}
+
 <!-- Google AdSense (게시자 ID는 _config.yml 의 adsense.client) -->
 {% if site.adsense.client %}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ site.adsense.client }}" crossorigin="anonymous"></script>{% endif %}
 

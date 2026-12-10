@@ -8,6 +8,8 @@ toc_label: "목차"
 comments: false
 share: false
 related: false
+noindex: true
+sitemap: false
 last_modified_at: 2026-11-26
 ---
 
