@@ -114,7 +114,7 @@ analytics:
 # 작성자 정보
 author:
   name             : "Seok Hun"
-  avatar           : "/images/avatar.jpg"
+  avatar           : "/assets/images/avatar-illustration.jpg"
   bio              : "QA · 네트워크 · AI 품질을 기록합니다"
   links:
     - label: "GitHub"
