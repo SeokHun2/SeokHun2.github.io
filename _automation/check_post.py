@@ -82,8 +82,7 @@ def check(path):
         add("WARN", "st-intro", "'들어가며' 절 없음")
     if not any("참고" in h for h in h2):
         add("FAIL", "st-refs", "'참고 자료' 절 없음")
-    if not re.search(r"^- \[ \] ", body, re.M):
-        add("WARN", "st-checklist", "체크리스트(- [ ]) 없음")
+    # st-checklist(체크리스트 필수)는 2026-12-11 U-4로 삭제: 체크리스트는 내용이 있을 때만 둔다
     if len(h2) < 6:
         add("WARN", "st-sections", f"## 절이 {len(h2)}개뿐")
     if "실측" not in prose:
@@ -93,13 +92,43 @@ def check(path):
 
     # ---- 주니어 눈높이 (QA·Network, 2026-12-09 이후 글, 플레이북 U-2) ----
     if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09":
-        intro = body.split("\n## ", 2)[1] if body.count("\n## ") >= 2 else body
-        if not re.search(r"이 글을 읽고 나면|읽고 나면 할 수 있는", intro):
-            add("WARN", "jr-goal", "들어가며에 '이 글을 읽고 나면 할 수 있는 것' 목록 없음")
+            # jr-goal(읽고 나면 목록 요구)은 2026-12-11 U-4로 삭제: 학습 목표 목록이 글마다 같은 틀로 보였다
         if not any(("용어" in h) for h in h2):
             add("WARN", "jr-glossary", "'먼저 알아둘 용어' 절 없음")
         if not any(("더 깊이" in h) for h in h2):
             add("WARN", "jr-deeper", "심화 내용을 모은 '더 깊이' 절 없음")
+
+    # ---- 문체: AI 티 (플레이북 U-4, 2026-12-11) ----
+    # 11-27~12-11 16편에서 사용자가 어색하다고 한 틀을 센다. 코드 블록·SVG는 뺀 본문 기준.
+    if os.path.basename(path) >= "2026-11-27":
+        if " — " in title or "—" in title:
+            add("WARN", "ai-title-dash", "제목에 줄표(—) — 한 구절로, 부제는 excerpt에 (U-4)")
+        prose_ai = prose_nohtml
+        n_dash = prose_ai.count("—")
+        if n_dash > 3:
+            add("WARN", "ai-dash", f"본문 줄표(—) {n_dash}개 (3개 이하, U-4)")
+        n_bold = len(re.findall(r"\*\*[^*\n]+\*\*", prose_ai))
+        if n_bold > 8:
+            add("WARN", "ai-bold", f"굵은 글씨 {n_bold}곳 (8곳 이하, U-4)")
+        n_hr = len(re.findall(r"(?m)^---\s*$", prose_ai))
+        if n_hr > 2:
+            add("WARN", "ai-hr", f"가로줄(---) {n_hr}개 (2개 이하, U-4)")
+        ban = ["들어 본 적이 있을 것이다", "먼저 결과부터 보자", "정리하면 이렇다", "번째 개념이다",
+               "이 글을 읽고 나면", "가장 눈여겨볼", "다음과 같다", "살펴보자", "알아보자",
+               "결론부터 말하면", "한눈에"]
+        hit = [b for b in ban if b in prose_ai]
+        if hit:
+            add("WARN", "ai-phrase", f"상투구 {len(hit)}종: {hit[:4]} (U-4)")
+        labels = re.findall(r"(?m)^\*\*([^*\n]{1,12}):\*\*", prose_ai)
+        rep = sorted({l for l in labels if labels.count(l) >= 3})
+        if rep:
+            add("WARN", "ai-label", f"같은 굵은 라벨 3회 이상: {rep} (U-4)")
+        n_tag = prose_ai.count("(실측")
+        if n_tag > 3:
+            add("WARN", "ai-measure-tag", f"'(실측)' 꼬리표 {n_tag}회 (3회 이하, U-4)")
+        n_self = len(re.findall(r"이 글(?:은|에서|이) ", prose_ai))
+        if n_self > 2:
+            add("WARN", "ai-self", f"'이 글은/이 글에서' {n_self}회 (2회 이하, U-4)")
 
     # ---- 출처 ----
     refs_part = body.split("## 참고", 1)[1] if "## 참고" in body else ""
@@ -176,9 +205,10 @@ def check(path):
         longs = [s for s in sents if len(s) > 120]
         if avg > 60:
             add("WARN", "rd-avg-sentence", f"평균 문장 길이 {avg:.0f}자 (권장 60자 이하)")
-        # U-2 주니어 눈높이: 평균 40자 안팎. 45자 초과면 경고(2026-12-09 추가, 그날 글 29.8자)
-        if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09" and avg > 45:
-            add("WARN", "jr-sentence", f"평균 문장 길이 {avg:.0f}자 (주니어 눈높이 권장 45자 이하, U-2)")
+        # U-2·U-4 문장 길이: 평균 35~55자. 2026-12-09 처음엔 45자 상한만 뒀는데, 너무 짧게 끊은
+        # "~다. ~다." 나열이 AI 같다는 지적(2026-12-11)으로 하한을 더했다.
+        if os.path.basename(path) >= "2026-11-27" and not 35 <= avg <= 55:
+            add("WARN", "jr-sentence", f"평균 문장 길이 {avg:.0f}자 (권장 35~55자, U-2·U-4)")
         if len(longs) > 3:
             add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
     # 근거 없는 일반화 의심 (2026-12-10 추가, 고정 원칙 1). 12-09 "원인이 시간인 경우가 많다",
