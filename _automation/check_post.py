@@ -107,7 +107,10 @@ def check(path):
         n_dash = prose_ai.count("—")
         if n_dash > 3:
             add("WARN", "ai-dash", f"본문 줄표(—) {n_dash}개 (3개 이하, U-4)")
-        n_bold = len(re.findall(r"\*\*[^*\n]+\*\*", prose_ai))
+        # 표 칸의 굵은 글씨는 세지 않는다: 첫 적용(2026-12-11)에서 11-28 글 22곳 중 19곳이 표 안이었고,
+        # 표는 모바일 폭 규칙(L-013) 때문에 손대지 않았다.
+        prose_notable = "\n".join(l for l in prose_ai.splitlines() if not l.lstrip().startswith("|"))
+        n_bold = len(re.findall(r"\*\*[^*\n]+\*\*", prose_notable))
         if n_bold > 8:
             add("WARN", "ai-bold", f"굵은 글씨 {n_bold}곳 (8곳 이하, U-4)")
         n_hr = len(re.findall(r"(?m)^---\s*$", prose_ai))
