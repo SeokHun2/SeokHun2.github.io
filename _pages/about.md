@@ -9,7 +9,7 @@ toc_label: "목차"
 comments: false
 share: false
 related: false
-last_modified_at: 2026-12-10
+last_modified_at: 2026-12-11
 ---
 
 <p class="hub-lead">
@@ -22,10 +22,9 @@ last_modified_at: 2026-12-10
 
 ## 누가 씁니까 {#who}
 
-이석훈(Seok Hun)이 씁니다. 소프트웨어 품질을 확인하는 일을 직업으로 합니다.
+Seok Hun이 씁니다. 소프트웨어 품질을 확인하는 일을 직업으로 합니다.
 
-- **하는 일** — 2025년 2월부터 소프트웨어 품질인증·시험을 수행하는 기관에서 연구원으로 일하며, 인증 심사와 시험 방법, 품질 기준을 다룹니다. 재학 중에는 Unity·VR 프로젝트를 직접 만들며 클라이언트 개발과 시스템 기획을 다뤘고, 그 기록이 이 블로그의 초기 글입니다.
-- **배운 곳** — 성결대학교 미디어소프트웨어학과를 2025년 2월에 졸업했습니다.
+- **하는 일** — 소프트웨어 QA 일을 하며 시험 방법과 품질 기준을 다룹니다. 예전에는 Unity·VR 프로젝트를 직접 만들며 클라이언트 개발과 시스템 기획을 다뤘고, 그 기록이 이 블로그의 초기 글입니다.
 - **주로 쓰는 도구** — Python, pytest, Playwright, Selenium, curl, Wireshark·tcpdump, k6·wrk2, mutmut, Invicti(웹 취약점 점검), Unity/C#.
 - **관심사** — 테스트 설계와 자동화, 네트워크 지연·장애의 원인 추적, LLM·RAG 품질을 어떻게 재고 지킬지.
 

@@ -72,7 +72,6 @@ last_modified_at: 2026-11-26
 
 - 앱 이름: 몽글 고양이 합치기
 - 패키지: com.hun2.monglecat
-- 개발자: 이석훈
 - 이메일: [jsr_bile@naver.com](mailto:jsr_bile@naver.com)
 
 ---
