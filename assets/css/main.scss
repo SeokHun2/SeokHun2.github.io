@@ -1206,6 +1206,34 @@ $cat-colors: (
   padding-top: 1.5em;
 }
 
+/* 홈 상단 픽셀아트 배너: 크기와 좌우 위치는 _includes/pixel-banner.html 의 스크립트가 정수 배율로 맞춥니다.
+   스크립트 전에는 아래 비율로 자리를 잡아 레이아웃이 밀리지 않게 합니다(CLS 방지). */
+.pixel-banner {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 640 / 112;
+  max-height: 240px;
+  margin: 0 0 1.2em;
+  border-radius: 10px;
+  background: #3b5592;
+
+  img, canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    max-width: none;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  canvas[hidden] {
+    display: none;
+  }
+}
+
 .home-hero {
   padding: 1.2em 0 1.8em;
   border-bottom: 1px solid $border-color;

@@ -104,6 +104,9 @@ adsense:
     after_post           : ""   # 글 본문이 끝난 뒤, 작성자 소개 위
     sidebar              : ""   # 홈 오른쪽 사이드 칼럼 아래
 
+# 홈 상단 픽셀아트 배너(_includes/pixel-banner.html, 소스는 _pixel-banner/). false 로 바꾸면 홈에서 빠집니다.
+pixel_banner             : true
+
 # Analytics
 analytics:
   provider               : "google-gtag"
