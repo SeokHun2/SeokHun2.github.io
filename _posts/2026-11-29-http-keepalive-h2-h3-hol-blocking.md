@@ -292,7 +292,7 @@ curl -sS -o /dev/null -k --http3 \
 | HTTP/2 (TCP+TLS 1.3) | 11.8~12.3ms | 21.8~22.3ms | 30.5~31.9ms |
 | HTTP/3 (QUIC) | 14.4~15.0ms | **14.7~16.6ms** | 25.5~26.4ms |
 
-`time_connect`는 TCP 연결(또는 QUIC 핸드셰이크)이 끝난 시각, `time_appconnect`는 TLS까지 끝난 시각이다. HTTP/1.1·2는 두 값의 차이가 약 10ms(TLS 1 RTT)인데 HTTP/3는 두 값이 거의 같다. TCP 연결과 암호 협상이 한 왕복에 끝난다는 증거다.
+`time_connect`는 TCP 연결(또는 QUIC 핸드셰이크)이 끝난 시각, `time_appconnect`는 TLS까지 끝난 시각이다. HTTP/1.1·2는 두 값의 차이가 약 10ms(TLS 1 RTT)인데 HTTP/3는 두 값이 거의 같다. HTTP/3에는 TCP 연결이 따로 없고, QUIC 핸드셰이크 한 번에 연결과 암호 협상이 함께 끝나기 때문이다(RFC 9000 §7, "QUIC relies on a combined cryptographic and transport handshake").
 
 RTT가 30ms인 모바일 구간에서 페이지가 새 오리진 3곳에 접속한다면 차이는 90ms가 된다. 눈에 띄는 크기는 아니어도 첫 화면이 뜨기까지의 임계 경로에서는 의미가 있다.
 

@@ -231,7 +231,7 @@ DNS 리졸버만 봐서는 부족하다. 그 위에서 애플리케이션과 런
 | CoreDNS (K8s) | 최대 3600초(정답)·1800초(부정답) | `cache` 플러그인. `serve_stale` 기본 1시간 |
 | 브라우저 | 자체 DNS 캐시 유지 | Chrome은 `chrome://net-internals/#dns`에서 확인·삭제 |
 
-특히 JVM의 이 값은 `-D` 옵션으로 바꿀 수 없는 보안 속성이라, 컨테이너 이미지의 `java.security`를 고치거나 프로세스를 재시작해야 한다.
+JVM의 이 값은 시스템 속성이 아니라 보안 속성이다. Oracle 문서는 같은 뜻의 Oracle JDK 전용 시스템 속성 `sun.net.inetaddr.ttl`은 "can be set as a command-line option"이라고 하면서, 권장하는 방법은 보안 속성 `networkaddress.cache.ttl`이라고 적는다. 그래서 명령줄에서 급히 바꿀 때는 `-Dsun.net.inetaddr.ttl=`을 쓰고, 이미지에 고정할 때는 `java.security`를 고친다.
 
 CoreDNS에는 함정이 하나 더 있다. `serve_stale`이 켜져 있으면 만료된 값을 계속 내주고(기본 1시간), `keepttl`을 쓰면 캐시가 남은 시간을 깎지 않는다. CoreDNS 문서는 이 조합이 "다운스트림이 옛 답을 쓰게 만들 수 있다"고 경고한다.
 
@@ -337,6 +337,7 @@ DNS 장애의 대부분은 값이 틀려서가 아니라, 계층마다 그 값�
 - systemd-resolved.service(8), 127.0.0.53 스텁 리졸버, 캐시·검증, `/etc/hosts` 합성: https://www.freedesktop.org/software/systemd/man/latest/systemd-resolved.service.html
 - resolvectl(1), `query`, `statistics`, `flush-caches`: https://www.freedesktop.org/software/systemd/man/latest/resolvectl.html
 - Java Networking (JDK), `networkaddress.cache.ttl` 기본 30초, `networkaddress.cache.negative.ttl` 기본 10초: https://docs.oracle.com/en/java/javase/25/core/java-networking.html
+- Oracle, Networking Properties (JDK 8), `sun.net.inetaddr.ttl`은 `networkaddress.cache.ttl`과 같은 뜻의 명령줄 속성: https://docs.oracle.com/javase/8/docs/technotes/guides/net/properties.html
 - CoreDNS cache 플러그인, 정답 3600초/부정답 1800초 상한, `serve_stale`, `keepttl` 주의: https://coredns.io/plugins/cache/
 - Kubernetes, DNS for Services and Pods (`ndots:5`, search 목록): https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/
 - curl man page, `--resolve`, `--write-out`의 `remote_ip`: https://curl.se/docs/manpage.html
