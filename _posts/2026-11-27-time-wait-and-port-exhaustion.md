@@ -288,7 +288,7 @@ $ sudo tcpdump -ni any host 10.0.0.5 and port 8080 -vv
 답은 3절 실측에 이미 나와 있다. 요청 200건이 TIME_WAIT 200개를 만들던 것이 한 연결로 처리하면 1개가 된다. 라이브러리 수준에서는 이런 것들을 확인한다.
 
 - HTTP 클라이언트에 커넥션 풀이 켜져 있는가 (Python `requests`는 `Session`, `httpx`는 기본 풀, Go는 `http.Client`의 `Transport` 재사용).
-- 서버나 LB의 idle timeout이 클라이언트의 keep-alive 유지 시간보다 길거나 같은가. 짧으면 서버가 먼저 닫아 서버 쪽에 TIME_WAIT이 쌓이고, 클라이언트는 죽은 연결에 요청을 보내 재시도한다(이때 `Connection reset by peer`가 섞인다).
+- 서버나 LB의 idle timeout이 클라이언트의 keep-alive 유지 시간보다 긴가. 짧거나 같으면 서버가 먼저 닫아 서버 쪽에 TIME_WAIT이 쌓이고, 클라이언트는 죽은 연결에 요청을 보내 재시도한다(이때 `Connection reset by peer`가 섞인다). 같은 값으로 맞춰도 실패하는 것은 [유휴 연결과 502 글]({% post_url 2026-12-24-keep-alive-idle-timeout-502 %})에서 쟀다.
 - HTTP/2라면 연결 하나에 스트림을 다중화하므로 TIME_WAIT 압력이 훨씬 낮다.
 
 ### 5.3 `tcp_tw_reuse`와 기본값 2의 의미
@@ -376,7 +376,7 @@ $ nstat -az TcpExtTW TcpExtTWKilled
 ### 6.4 릴리스 전 체크리스트
 
 - [ ] 새로 붙인 HTTP 클라이언트가 커넥션 풀을 쓰는가
-- [ ] 서버·LB의 idle timeout ≥ 클라이언트 keep-alive 유지 시간인가
+- [ ] 서버·LB의 idle timeout > 클라이언트 keep-alive 유지 시간인가
 - [ ] 부하 테스트 도구의 keep-alive 설정을 명시했는가
 - [ ] 부하 테스트 중 `ss -s`의 `timewait`와 `TcpExtTWKilled`를 함께 기록했는가
 - [ ] NAT/프록시 구간의 conntrack 사용률을 확인했는가
