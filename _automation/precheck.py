@@ -8,6 +8,8 @@
   줄이면 전부 다시 돌려야 하므로 먼저 줄인다.
 - 표준 라이브러리와 같은 파일 이름(enum.py 등): 같은 폴더의 스크립트가 표준 모듈
   대신 그 파일을 불러와 엉뚱한 오류로 죽는다.
+- 파일의 일부만 본문에 실으면 그 앞뒤에 "본문 시작", "본문 끝"이라고 적은 주석 줄을 둔다.
+  표시가 있는 파일은 그 사이의 줄만 폭을 잰다(측정용 긴 줄에 가려 놓치지 않게).
 - 하나라도 걸리면 종료 코드 1.
 """
 import sys
@@ -27,8 +29,13 @@ def main(paths):
         if p.suffix == ".py" and p.stem in sys.stdlib_module_names:
             print(f"{p}: 표준 모듈 '{p.stem}'과 이름이 겹침")
             bad += 1
-        for no, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
-            if width(line) > LIMIT:
+        text = p.read_text(encoding="utf-8")
+        inside = "본문 시작" not in text
+        for no, line in enumerate(text.splitlines(), 1):
+            if "본문 시작" in line or "본문 끝" in line:
+                inside = "본문 시작" in line
+                continue
+            if inside and width(line) > LIMIT:
                 print(f"{p}:{no}: {width(line)}칸  {line.strip()}")
                 bad += 1
     print(f"문제 {bad}개")

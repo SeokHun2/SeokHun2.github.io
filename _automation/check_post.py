@@ -66,6 +66,10 @@ def check(path):
             add("FAIL", "fm-date-name", "파일명 날짜와 front matter date가 다름")
     except ValueError:
         add("FAIL", "fm-date", f"date 형식 오류: {fm.get('date')}")
+    # 따옴표 없는 숫자·참거짓 태그는 YAML이 문자열로 읽지 않아 Jekyll 레이아웃이 죽는다(2026-12-24, 태그 502)
+    for tag in fm.get("tags", "").strip("[]").split(","):
+        if re.fullmatch(r"[-+]?[\d_]+(\.\d*)?|true|false|yes|no|on|off|null|~", tag.strip(), re.I):
+            add("FAIL", "fm-tag-type", f"태그 {tag.strip()} 가 문자열이 아님 → 빌드 실패. 따옴표나 낱말을 붙일 것")
     ex = fm.get("excerpt", "").strip('"')
     if not 80 <= len(ex) <= 260:
         add("WARN", "fm-excerpt-len", f"excerpt {len(ex)}자 (권장 80~260)")
