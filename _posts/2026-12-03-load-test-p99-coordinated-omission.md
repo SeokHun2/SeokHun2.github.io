@@ -41,15 +41,16 @@ Gil Tene는 이 현상을 coordinated omission(조정된 누락)이라고 불렀
 
 k6 문서도 같은 구분을 쓴다. closed 모델에서는 이전 반복이 끝나야 다음 반복이 시작되고, open 모델은 `constant-arrival-rate`, `ramping-arrival-rate` 두 executor로 구현된다. k6 문서는 closed 모델에서 "응답이 느려지면 반복이 길어지고 새 반복의 도착률이 낮아진다"고 설명하며, 이를 coordinated omission이라 부른다.
 
-<svg viewBox="0 0 780 286" width="100%" role="img" aria-label="서버가 500ms 멈춘 1초 구간의 타임라인. closed 모델의 VU 하나는 정지 직전에 보낸 요청 1건이 500ms를 기다리고, 정지 동안 보냈어야 할 요청 9건은 보내지 않아 기록되지 않는다. open 모델은 정지 중에도 계속 요청이 도착하고, 도착한 요청이 모두 정지가 끝날 때까지 기다려 긴 지연이 전부 기록된다.">
+<svg viewBox="0 0 520 384" width="100%" role="img" aria-label="서버가 500ms 멈춘 1초 구간의 타임라인. closed 모델의 VU 하나는 정지 직전에 보낸 요청 1건이 500ms를 기다리고, 정지 동안 보냈어야 할 요청 9건은 보내지 않아 기록되지 않는다. open 모델은 정지 중에도 계속 요청이 도착하고, 도착한 요청이 모두 정지가 끝날 때까지 기다려 긴 지연이 전부 기록된다.">
   <defs>
     <marker id="co-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#334155"/>
     </marker>
     <style>
-      .co-t { font: 13px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #1e293b; font-weight: 600; }
-      .co-s { font: 11px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #64748b; }
-      .co-r { font: 11px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #b91c1c; }
+      .co-t { font: 600 14px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #1e293b; }
+      .co-s { font: 13px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #64748b; }
+      .co-r { font: 600 13px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif; fill: #b91c1c; }
+      .co-bg { fill: #ffffff; }
       .co-stall { fill: #fee2e2; }
       .co-ax { stroke: #94a3b8; stroke-width: 1; }
       .co-ok { stroke: #4f46e5; stroke-width: 3; }
@@ -58,61 +59,60 @@ k6 문서도 같은 구분을 쓴다. closed 모델에서는 이전 반복이 �
       .co-ln { stroke: #334155; stroke-width: 1.4; fill: none; }
     </style>
   </defs>
-  <rect class="co-stall" x="280" y="20" width="320" height="232"/>
-  <text class="co-r" x="440" y="38" text-anchor="middle">서버 정지 500ms</text>
-  <text class="co-t" x="14" y="88">closed</text>
-  <text class="co-s" x="14" y="106">VU 1개의 요청</text>
-  <line class="co-ax" x1="120" y1="96" x2="760" y2="96"/>
-  <line class="co-ok" x1="120" y1="82" x2="120" y2="96"/>
-  <line class="co-ok" x1="152" y1="82" x2="152" y2="96"/>
-  <line class="co-ok" x1="184" y1="82" x2="184" y2="96"/>
-  <line class="co-ok" x1="216" y1="82" x2="216" y2="96"/>
-  <line class="co-ok" x1="248" y1="82" x2="248" y2="96"/>
-  <rect class="co-wait" x="280" y="66" width="320" height="8" rx="2"/>
-  <line class="co-ok" x1="280" y1="66" x2="280" y2="96"/>
-  <line class="co-miss" x1="312" y1="82" x2="312" y2="96"/>
-  <line class="co-miss" x1="344" y1="82" x2="344" y2="96"/>
-  <line class="co-miss" x1="376" y1="82" x2="376" y2="96"/>
-  <line class="co-miss" x1="408" y1="82" x2="408" y2="96"/>
-  <line class="co-miss" x1="440" y1="82" x2="440" y2="96"/>
-  <line class="co-miss" x1="472" y1="82" x2="472" y2="96"/>
-  <line class="co-miss" x1="504" y1="82" x2="504" y2="96"/>
-  <line class="co-miss" x1="536" y1="82" x2="536" y2="96"/>
-  <line class="co-miss" x1="568" y1="82" x2="568" y2="96"/>
-  <line class="co-ok" x1="632" y1="82" x2="632" y2="96"/>
-  <line class="co-ok" x1="664" y1="82" x2="664" y2="96"/>
-  <line class="co-ok" x1="696" y1="82" x2="696" y2="96"/>
-  <line class="co-ok" x1="728" y1="82" x2="728" y2="96"/>
-  <text class="co-s" x="440" y="122" text-anchor="middle">점선 9건: 보내지 않았으니 기록도 없다</text>
-  <text class="co-s" x="440" y="60" text-anchor="middle">1건만 500ms로 기록</text>
-  <text class="co-t" x="14" y="172">open</text>
-  <text class="co-s" x="14" y="190">정해진 시각에 도착</text>
-  <line class="co-ax" x1="120" y1="232" x2="760" y2="232"/>
-  <line class="co-ok" x1="120" y1="218" x2="120" y2="232"/>
-  <line class="co-ok" x1="152" y1="218" x2="152" y2="232"/>
-  <line class="co-ok" x1="184" y1="218" x2="184" y2="232"/>
-  <line class="co-ok" x1="216" y1="218" x2="216" y2="232"/>
-  <line class="co-ok" x1="248" y1="218" x2="248" y2="232"/>
-  <rect class="co-wait" x="280" y="152" width="320" height="5" rx="1"/>
-  <rect class="co-wait" x="312" y="159" width="288" height="5" rx="1"/>
-  <rect class="co-wait" x="344" y="166" width="256" height="5" rx="1"/>
-  <rect class="co-wait" x="376" y="173" width="224" height="5" rx="1"/>
-  <rect class="co-wait" x="408" y="180" width="192" height="5" rx="1"/>
-  <rect class="co-wait" x="440" y="187" width="160" height="5" rx="1"/>
-  <rect class="co-wait" x="472" y="194" width="128" height="5" rx="1"/>
-  <rect class="co-wait" x="504" y="201" width="96" height="5" rx="1"/>
-  <rect class="co-wait" x="536" y="208" width="64" height="5" rx="1"/>
-  <rect class="co-wait" x="568" y="215" width="32" height="5" rx="1"/>
-  <line class="co-ok" x1="632" y1="218" x2="632" y2="232"/>
-  <line class="co-ok" x1="664" y1="218" x2="664" y2="232"/>
-  <line class="co-ok" x1="696" y1="218" x2="696" y2="232"/>
-  <line class="co-ok" x1="728" y1="218" x2="728" y2="232"/>
-  <text class="co-s" x="610" y="160">정지 중 도착한</text>
-  <text class="co-s" x="610" y="176">요청이 모두 기다리고</text>
-  <text class="co-s" x="610" y="192">모두 기록된다</text>
-  <line class="co-ln" x1="120" y1="268" x2="752" y2="268" marker-end="url(#co-ar)"/>
-  <text class="co-s" x="120" y="282">0ms</text>
-  <text class="co-s" x="740" y="282" text-anchor="end">1,000ms</text>
+  <rect class="co-bg" x="0" y="0" width="520" height="384"/>
+  <text class="co-r" x="260" y="20" text-anchor="middle">서버 정지 500ms</text>
+  <rect class="co-stall" x="145" y="60" width="230" height="58"/>
+  <rect class="co-stall" x="145" y="204" width="230" height="104"/>
+  <text class="co-t" x="20" y="48">closed, VU 1개의 요청</text>
+  <line class="co-ax" x1="20" y1="118" x2="500" y2="118"/>
+  <line class="co-ok" x1="30" y1="104" x2="30" y2="118"/>
+  <line class="co-ok" x1="53" y1="104" x2="53" y2="118"/>
+  <line class="co-ok" x1="76" y1="104" x2="76" y2="118"/>
+  <line class="co-ok" x1="99" y1="104" x2="99" y2="118"/>
+  <line class="co-ok" x1="122" y1="104" x2="122" y2="118"/>
+  <rect class="co-wait" x="145" y="90" width="230" height="8" rx="2"/>
+  <line class="co-ok" x1="145" y1="90" x2="145" y2="118"/>
+  <text class="co-s" x="260" y="80" text-anchor="middle">1건만 500ms로 기록</text>
+  <line class="co-miss" x1="168" y1="104" x2="168" y2="118"/>
+  <line class="co-miss" x1="191" y1="104" x2="191" y2="118"/>
+  <line class="co-miss" x1="214" y1="104" x2="214" y2="118"/>
+  <line class="co-miss" x1="237" y1="104" x2="237" y2="118"/>
+  <line class="co-miss" x1="260" y1="104" x2="260" y2="118"/>
+  <line class="co-miss" x1="283" y1="104" x2="283" y2="118"/>
+  <line class="co-miss" x1="306" y1="104" x2="306" y2="118"/>
+  <line class="co-miss" x1="329" y1="104" x2="329" y2="118"/>
+  <line class="co-miss" x1="352" y1="104" x2="352" y2="118"/>
+  <line class="co-ok" x1="398" y1="104" x2="398" y2="118"/>
+  <line class="co-ok" x1="421" y1="104" x2="421" y2="118"/>
+  <line class="co-ok" x1="444" y1="104" x2="444" y2="118"/>
+  <line class="co-ok" x1="467" y1="104" x2="467" y2="118"/>
+  <text class="co-s" x="260" y="140" text-anchor="middle">점선 9건: 보내지 않았으니 기록도 없다</text>
+  <text class="co-t" x="20" y="190">open, 정해진 시각에 도착</text>
+  <line class="co-ax" x1="20" y1="308" x2="500" y2="308"/>
+  <line class="co-ok" x1="30" y1="294" x2="30" y2="308"/>
+  <line class="co-ok" x1="53" y1="294" x2="53" y2="308"/>
+  <line class="co-ok" x1="76" y1="294" x2="76" y2="308"/>
+  <line class="co-ok" x1="99" y1="294" x2="99" y2="308"/>
+  <line class="co-ok" x1="122" y1="294" x2="122" y2="308"/>
+  <rect class="co-wait" x="145" y="212" width="230" height="6" rx="1"/>
+  <rect class="co-wait" x="168" y="221" width="207" height="6" rx="1"/>
+  <rect class="co-wait" x="191" y="230" width="184" height="6" rx="1"/>
+  <rect class="co-wait" x="214" y="239" width="161" height="6" rx="1"/>
+  <rect class="co-wait" x="237" y="248" width="138" height="6" rx="1"/>
+  <rect class="co-wait" x="260" y="257" width="115" height="6" rx="1"/>
+  <rect class="co-wait" x="283" y="266" width="92" height="6" rx="1"/>
+  <rect class="co-wait" x="306" y="275" width="69" height="6" rx="1"/>
+  <rect class="co-wait" x="329" y="284" width="46" height="6" rx="1"/>
+  <rect class="co-wait" x="352" y="293" width="23" height="6" rx="1"/>
+  <line class="co-ok" x1="375" y1="294" x2="375" y2="308"/>
+  <line class="co-ok" x1="398" y1="294" x2="398" y2="308"/>
+  <line class="co-ok" x1="421" y1="294" x2="421" y2="308"/>
+  <line class="co-ok" x1="444" y1="294" x2="444" y2="308"/>
+  <line class="co-ok" x1="467" y1="294" x2="467" y2="308"/>
+  <text class="co-s" x="260" y="330" text-anchor="middle">정지 중 도착한 요청이 모두 기다리고 모두 기록된다</text>
+  <line class="co-ln" x1="30" y1="352" x2="490" y2="352" marker-end="url(#co-ar)"/>
+  <text class="co-s" x="30" y="374">0ms</text>
+  <text class="co-s" x="490" y="374" text-anchor="end">1,000ms</text>
 </svg>
 
 그림의 closed 줄에 원리가 있다. VU는 응답을 받아야 다음 요청을 보내므로, 서버가 멈추면 VU도 함께 멈추고 그동안 보냈어야 할 요청은 생기지 않는다. 결국 긴 지연은 VU당 1건씩만 남는다.
@@ -149,34 +149,35 @@ for k in range(int(rate * dur)):
 
 3회 반복의 범위는 closed p99가 5.3~7.3ms, open p99가 448.3~449.7ms로, 두 방식의 차이가 표본 흔들림보다 두 자릿수 크다.
 
-<svg viewBox="0 0 780 236" width="100%" role="img" aria-label="측정 방식별 p99 막대 그래프. 서버가 500ms씩 세 번 멈춘 같은 실험에서 closed 실제 송신 기준은 6.3ms, VU 10개 상한 capped는 5.0ms로 짧고, closed에 HdrHistogram 방식 보정을 하면 421.0ms, open 예정 시각 기준은 449.0ms다. 목표선 50ms를 기준으로 앞의 둘은 통과, 뒤의 둘은 실패로 보인다.">
-<style>.cb-l{font:12.5px -apple-system,"Segoe UI","Noto Sans KR",sans-serif;fill:#1e293b}.cb-v{font:11.5px -apple-system,"Segoe UI","Noto Sans KR",sans-serif;fill:#334155;font-weight:600}.cb-s{font:11px -apple-system,"Segoe UI","Noto Sans KR",sans-serif;fill:#64748b}.cb-g{stroke:#e2e8f0;stroke-width:1}.cb-goal{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:5 4}.cb-lo{fill:#94a3b8}.cb-hi{fill:#4f46e5}</style>
-<line class="cb-g" x1="250" y1="20" x2="250" y2="196"/>
-<line class="cb-g" x1="350" y1="20" x2="350" y2="196"/>
-<line class="cb-g" x1="450" y1="20" x2="450" y2="196"/>
-<line class="cb-g" x1="550" y1="20" x2="550" y2="196"/>
-<line class="cb-g" x1="650" y1="20" x2="650" y2="196"/>
-<line class="cb-g" x1="750" y1="20" x2="750" y2="196"/>
-<text class="cb-s" x="250" y="214" text-anchor="middle">0</text>
-<text class="cb-s" x="350" y="214" text-anchor="middle">100</text>
-<text class="cb-s" x="450" y="214" text-anchor="middle">200</text>
-<text class="cb-s" x="550" y="214" text-anchor="middle">300</text>
-<text class="cb-s" x="650" y="214" text-anchor="middle">400</text>
-<text class="cb-s" x="750" y="214" text-anchor="middle">500ms</text>
-<text class="cb-l" x="240" y="47" text-anchor="end">closed, 실제 송신 기준</text>
-<rect class="cb-lo" x="250" y="32" width="6.3" height="22" rx="2"/>
-<text class="cb-v" x="262" y="48">6.3</text>
-<text class="cb-l" x="240" y="89" text-anchor="end">capped, VU 10개 상한</text>
-<rect class="cb-lo" x="250" y="74" width="5" height="22" rx="2"/>
-<text class="cb-v" x="261" y="90">5.0</text>
-<text class="cb-l" x="240" y="131" text-anchor="end">closed + 사후 보정</text>
-<rect class="cb-hi" x="250" y="116" width="421" height="22" rx="2"/>
-<text class="cb-v" x="677" y="132">421.0</text>
-<text class="cb-l" x="240" y="173" text-anchor="end">open, 예정 시각 기준</text>
-<rect class="cb-hi" x="250" y="158" width="449" height="22" rx="2"/>
-<text class="cb-v" x="705" y="174">449.0</text>
-<line class="cb-goal" x1="300" y1="20" x2="300" y2="196"/>
-<text class="cb-s" x="306" y="30" fill="#dc2626">목표 50ms</text>
+<svg viewBox="0 0 520 262" width="100%" role="img" aria-label="측정 방식별 p99 막대 그래프. 서버가 500ms씩 세 번 멈춘 같은 실험에서 closed 실제 송신 기준은 6.3ms, VU 10개 상한 capped는 5.0ms로 짧고, closed에 HdrHistogram 방식 보정을 하면 421.0ms, open 예정 시각 기준은 449.0ms다. 목표선 50ms를 기준으로 앞의 둘은 통과, 뒤의 둘은 실패로 보인다.">
+<style>.cb-l{font:13px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;fill:#1e293b}.cb-v{font:600 13px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;fill:#334155}.cb-s{font:12px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;fill:#64748b}.cb-r{font:600 12px -apple-system, "Segoe UI", "Noto Sans KR", sans-serif;fill:#dc2626}.cb-bg{fill:#fff}.cb-g{stroke:#e2e8f0;stroke-width:1}.cb-goal{stroke:#dc2626;stroke-width:1.5;stroke-dasharray:5 4}.cb-lo{fill:#94a3b8}.cb-hi{fill:#4f46e5}</style>
+<rect class="cb-bg" x="0" y="0" width="520" height="262"/>
+<line class="cb-g" x1="168" y1="28" x2="168" y2="220"/>
+<text class="cb-s" x="168" y="240" text-anchor="middle">0</text>
+<line class="cb-g" x1="232" y1="28" x2="232" y2="220"/>
+<text class="cb-s" x="232" y="240" text-anchor="middle">100</text>
+<line class="cb-g" x1="296" y1="28" x2="296" y2="220"/>
+<text class="cb-s" x="296" y="240" text-anchor="middle">200</text>
+<line class="cb-g" x1="360" y1="28" x2="360" y2="220"/>
+<text class="cb-s" x="360" y="240" text-anchor="middle">300</text>
+<line class="cb-g" x1="424" y1="28" x2="424" y2="220"/>
+<text class="cb-s" x="424" y="240" text-anchor="middle">400</text>
+<line class="cb-g" x1="488" y1="28" x2="488" y2="220"/>
+<text class="cb-s" x="488" y="240" text-anchor="middle">500ms</text>
+<text class="cb-l" x="158" y="55" text-anchor="end">closed, 실제 송신</text>
+<rect class="cb-lo" x="168" y="38" width="4.0" height="24" rx="2"/>
+<text class="cb-v" x="208" y="55">6.3</text>
+<text class="cb-l" x="158" y="101" text-anchor="end">capped, VU 10개</text>
+<rect class="cb-lo" x="168" y="84" width="3.2" height="24" rx="2"/>
+<text class="cb-v" x="208" y="101">5.0</text>
+<text class="cb-l" x="158" y="147" text-anchor="end">closed + 사후 보정</text>
+<rect class="cb-hi" x="168" y="130" width="269.4" height="24" rx="2"/>
+<text class="cb-v" x="429.4" y="147" text-anchor="end" style="fill:#fff">421.0</text>
+<text class="cb-l" x="158" y="193" text-anchor="end">open, 예정 시각</text>
+<rect class="cb-hi" x="168" y="176" width="287.4" height="24" rx="2"/>
+<text class="cb-v" x="447.4" y="193" text-anchor="end" style="fill:#fff">449.0</text>
+<line class="cb-goal" x1="200" y1="28" x2="200" y2="220"/>
+<text class="cb-r" x="200" y="20" text-anchor="middle">목표 50ms</text>
 </svg>
 
 ### 2.1 closed: 정지 동안 보내지 않은 요청이 사라졌다

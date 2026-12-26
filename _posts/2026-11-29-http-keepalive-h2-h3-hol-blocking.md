@@ -274,7 +274,7 @@ HTTP/3는 TCP 대신 QUIC(RFC 9000) 위에서 동작하는데, QUIC는 TCP처럼
 
 > One of the benefits of QUIC is avoidance of head-of-line blocking across multiple streams. When a packet loss occurs, only streams with data in that packet are blocked waiting for a retransmission to be received, while other streams can make progress. Note that when data from multiple streams is included in a single QUIC packet, loss of that packet blocks all those streams from making progress. (RFC 9000 §13)
 
-실무에서는 마지막 문장이 중요하다. 한 데이터그램에 여러 스트림을 섞으면 그 패킷 하나의 손실이 섞인 스트림 전부를 막기 때문에, 구현은 보통 필요한 만큼만 스트림을 한 패킷에 담는다. 앞의 C1/E1 실험에서 E1의 큰 데이터그램 손실이 `/fast`에 영향을 주지 않은 것도 작은 응답이 별도 데이터그램(1,000바이트 미만)으로 나갔기 때문이다.
+실무에서는 마지막 문장이 중요하다. 한 데이터그램에 여러 스트림을 섞으면 그 패킷 하나의 손실이 섞인 스트림 전부를 막는다. QUIC을 쓰더라도 스트림이 패킷에 어떻게 담기느냐에 따라 HOL 블로킹이 남을 수 있다는 뜻이다. 앞의 C1/E1 실험에서 E1의 큰 데이터그램 손실이 `/fast`에 영향을 주지 않은 것도 작은 응답이 별도 데이터그램(1,000바이트 미만)으로 나갔기 때문이다.
 
 ### 4.2 핸드셰이크: 1 RTT가 줄어드는 것의 크기
 
@@ -303,7 +303,7 @@ RTT가 30ms인 모바일 구간에서 페이지가 새 오리진 3곳에 접속�
 - UDP가 막히는 망: 사내 방화벽·일부 공용 Wi-Fi는 UDP 443을 차단하는데, 그러면 브라우저는 별다른 표시 없이 TCP로 되돌아간다. Alt-Svc를 보고 시도했다가 실패하는 시간이 오히려 손해인 경우도 있다.
 - 혼잡 제어는 손실에 여전히 반응한다: 스트림 독립성은 "줄서기"를 없앨 뿐, 패킷 손실로 혼잡 윈도가 줄면 전체 처리량은 같이 떨어진다. 3.3절 E1 실험에서 큰 응답의 완료 시간이 대조군과 비슷했던 것은, 30ms 간격으로 나가는 스트림이라 재전송이 다음 청크와 겹쳤기 때문이다. 전송이 빽빽했다면 손실 1건의 비용이 더 크게 나타난다.
 - 관측 도구가 얇다: `ss`는 QUIC 스트림을 보여주지 않는다. 5절처럼 `ss`로 볼 수 있는 것은 UDP 소켓 하나뿐이고, 스트림 단위 진단은 서버 로그나 qlog 같은 별도 수단이 필요하다.
-- 중간 장비: L4 로드밸런서·프록시가 UDP를 모르면 아예 경로가 없다. HTTP/3는 보통 엣지에서 종료되고, 백엔드 구간은 여전히 HTTP/1.1이나 2다.
+- 중간 장비: L4 로드밸런서·프록시가 UDP를 모르면 아예 경로가 없다. 엣지에서 HTTP/3를 종료하고 백엔드와는 HTTP/1.1이나 2로 통신하는 구성이라면, 앞에서 본 TCP 쪽 문제는 백엔드 구간에 그대로 남는다.
 
 ### 4.4 HTTP/3는 어떻게 발견되는가
 

@@ -247,7 +247,7 @@ backlog를 직접 정하지 않으면 언어·서버가 정한 값을 쓴다. �
 
 근거는 이렇다. somaxconn은 커널 문서(5.4 전은 128), Python `socket.listen()`은 CPython 소스의 `Py_MIN(SOMAXCONN, 128)`과 2장 실측, `socketserver`는 소스의 `request_queue_size = 5`, asyncio는 `create_server(..., backlog=100)`이다. Node.js는 공식 문서("511 (not 512)"), nginx는 Linux용 설정 헤더의 `NGX_LISTEN_BACKLOG 511`(FreeBSD·macOS용은 -1), gunicorn·uvicorn은 각자 소스의 설정 기본값, Go는 `/proc/sys/net/core/somaxconn`을 읽는 `maxListenerBacklog()`이다.
 
-특히 조심할 값은 Python `socketserver`의 **5**다. `http.server`도 이 값을 물려받고, `python -m http.server`가 쓰는 `ThreadingHTTPServer`도 마찬가지다. 테스트용 목 서버를 이것으로 띄우는 경우가 많아서 직접 재 봤다. `ThreadingHTTPServer`에 GET 요청 100개를 동시에 보냈고(클라이언트 응답 대기 10초, 서버와 클라이언트는 같은 프로세스, 3회), 표의 큐 5가 기본값이며 "초과"는 10초 시간 초과로 끝난 건수다.
+특히 조심할 값은 Python `socketserver`의 **5**다. `http.server`도 이 값을 물려받고, `python -m http.server`가 쓰는 `ThreadingHTTPServer`도 마찬가지다. 테스트용 목 서버를 이것으로 띄우면 어떻게 되는지 직접 재 봤다. `ThreadingHTTPServer`에 GET 요청 100개를 동시에 보냈고(클라이언트 응답 대기 10초, 서버와 클라이언트는 같은 프로세스, 3회), 표의 큐 5가 기본값이며 "초과"는 10초 시간 초과로 끝난 건수다.
 
 | 큐 | 1초↑ | 초과 | 최대 |
 |---|---:|---:|---:|

@@ -24,7 +24,7 @@ requests.exceptions.ConnectionError: [Errno 99] Cannot assign requested address
 TCP:   1293 (estab 8, closed 1281, orphaned 0, timewait 1281)
 ```
 
-TIME_WAIT 소켓이 1,281개다. 흔히 "TIME_WAIT이 쌓여서 포트가 고갈됐다"고 한마디로 말하지만, 그 문장에는 세 가지 이야기가 뭉쳐 있다.
+TIME_WAIT 소켓이 1,281개다. "TIME_WAIT이 쌓여서 포트가 고갈됐다"는 한마디에는 세 가지 이야기가 뭉쳐 있다.
 
 1. TIME_WAIT은 에러가 아니고, TCP가 일부러 만드는 정상 상태다.
 2. 그래서 "없애는 법"보다 그 상태가 왜 필요한지를 먼저 알아야 처방이 틀리지 않는다.
