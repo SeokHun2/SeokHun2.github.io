@@ -172,7 +172,8 @@ def check(path):
     ids = re.findall(r'<marker id="([^"]+)"', body)
     if len(ids) != len(set(ids)):
         add("FAIL", "fig-id-dup", "SVG marker id 중복 — 다른 도해의 화살표가 바뀜")
-    for img in re.findall(r"<img\b[^>]*>", body):
+    # 인라인 코드 `<img>`는 설명이지 이미지가 아니다 (2026-12-27 오탐)
+    for img in re.findall(r"<img\b[^>]*>", re.sub(r"`[^`\n]*`", "", body)):
         if "alt=" not in img:
             add("FAIL", "fig-alt", "img에 alt 없음")
     for m in re.findall(r"!\[([^\]]*)\]\(", body):
@@ -220,7 +221,7 @@ def check(path):
             add("WARN", "rd-long-sentence", f"120자 넘는 문장 {len(longs)}개, 예: {longs[0][:50]}…")
     # 근거 없는 일반화 의심 (2026-12-10 추가, 고정 원칙 1). 12-09 "원인이 시간인 경우가 많다",
     # 12-10 "경우가 많다"·"보통"·"많이 쓰는" 4곳을 리뷰로 잡았다. 실측·출처가 같은 문장에 있으면 뺀다.
-    if os.path.basename(path) >= "2026-12-10":
+    if os.path.basename(path) >= "2026-11-27":  # 12-27에 지난 글 13곳을 고쳐 날짜 조건을 앞당김
         gen_pat = re.compile(r"경우가 많|대부분|흔히|일반적으로|보통 |많이 쓰|널리 쓰")
         gen = []
         for l in text.splitlines():
