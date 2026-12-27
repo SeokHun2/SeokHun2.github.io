@@ -13,7 +13,7 @@ sitemap: false
 last_modified_at: 2026-12-27
 ---
 
-**공지일: 2026년 12월 27일 · 시행일: 2027년 1월 3일**
+**공지일: 2026년 12월 27일 · 시행일: 2026년 12월 27일**
 
 이 방침은 Google Play 스토어에 등록된 「카피바라 목욕탕 - 합치기 퍼즐」(`com.hun2.monglecat`, 예전 이름 「몽글 고양이 합치기」) 앱에 적용됩니다.
 
@@ -104,7 +104,7 @@ last_modified_at: 2026-12-27
 
 본 방침이 변경되면 앱 업데이트 및 본 페이지를 통해 공지하며, 중요한 변경은 시행일 7일 전에 알립니다.
 
-- 2026년 12월 27일 공지, 2027년 1월 3일 시행: 온라인 랭킹(Google Play 게임즈 서비스) 추가
+- 2026년 12월 27일 공지 · 시행: 온라인 랭킹(Google Play 게임즈 서비스) 추가
 - 2026년 12월 24일 공지 · 시행: 앱 이름 변경, 보상형 광고(Unity LevelPlay · Unity Ads) 추가
 - 2026년 11월 26일: 처음 시행
 
@@ -119,7 +119,7 @@ last_modified_at: 2026-12-27
 
 ## Privacy Policy — Capybara Bath {#english}
 
-**Posted: December 27, 2026 · Effective: January 3, 2027**
+**Posted: December 27, 2026 · Effective: December 27, 2026**
 
 This policy applies to the app "카피바라 목욕탕 - 합치기 퍼즐" (Capybara Bath, `com.hun2.monglecat`, formerly "Mongle Cat Merge") published on Google Play by HUN2.
 
