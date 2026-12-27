@@ -255,6 +255,9 @@ def check(path):
     for bad in ["TODO", "TBD", "FIXME", "lorem", "CHART_BODY", "XXX"]:
         if bad in body:
             add("FAIL", "md-placeholder", f"남은 자리표시자: {bad}")
+    # @@이름@@ 꼴 자리표시자 (2026-12-28, 초안에 @@STARS@@가 남았는데 100점이 나옴)
+    for bad in sorted(set(re.findall(r"@@\w+@@", raw))):
+        add("FAIL", "md-placeholder", f"남은 자리표시자: {bad}")
 
     # ---- 기존 글과 겹침 ----
     tags = set(re.findall(r"[^\[\],\s]+", fm.get("tags", "")))
