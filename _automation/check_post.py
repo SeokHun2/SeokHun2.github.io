@@ -94,13 +94,34 @@ def check(path):
     if re.search(r"^#{1} ", prose, re.M):
         add("WARN", "st-h1", "본문에 # (h1) 제목이 있음 — 레이아웃 제목과 중복")
 
-    # ---- 주니어 눈높이 (QA·Network, 2026-12-09 이후 글, 플레이북 U-2) ----
-    if cats and cats[0] in ("QA", "Network") and os.path.basename(path) >= "2026-12-09":
+    # ---- 주니어 눈높이 (플레이북 U-2) ----
+    # QA·Network는 2026-12-09 글부터, AI는 2026-12-29 글부터(2026-12-28 요청으로 확대)
+    jr_from = {"QA": "2026-12-09", "Network": "2026-12-09", "AI": "2026-12-29"}
+    if cats and os.path.basename(path) >= jr_from.get(cats[0], "9999"):
             # jr-goal(읽고 나면 목록 요구)은 2026-12-11 U-4로 삭제: 학습 목표 목록이 글마다 같은 틀로 보였다
         if not any(("용어" in h) for h in h2):
             add("WARN", "jr-glossary", "'먼저 알아둘 용어' 절 없음")
         if not any(("더 깊이" in h) for h in h2):
             add("WARN", "jr-deeper", "심화 내용을 모은 '더 깊이' 절 없음")
+    if cats and cats[0] in CATS and os.path.basename(path) >= "2026-12-29":
+        main = re.split(r"^## (?:더 깊이|참고 자료)", body, flags=re.M)[0]
+        n_long = [c.count("\n") for c in re.findall(r"^```(?!text)\w+\n(.*?)^```", main, re.S | re.M)
+                  if c.count("\n") > 25]
+        if n_long:
+            add("WARN", "jr-code-long", f"25줄 넘는 코드 블록 {len(n_long)}개(최장 {max(n_long)}줄) — 나누거나 '더 깊이'로 (U-2)")
+        # 풀어 쓰지 않은 영어 약어: 용어 절에 있거나, 괄호로 풀었거나, 1년 차가 아는 낱말이면 뺀다
+        known = set("AI QA API URL HTTP HTTPS HTML CSS JSON ID CPU GPU PC OS IP DB SQL CI CSV PDF KB MB GB TB "
+                    "FAIL PASS OK GET POST PUT DELETE README KST UTC TODO UI SVG MIT USB MUST SHOULD MDN AWS".split())
+        glos = re.search(r"^## [^\n]*용어[^\n]*\n(.*?)(?=^## )", main, re.S | re.M)
+        glos = glos.group(1) if glos else ""
+        words = re.sub(r"```.*?```|<svg.*?</svg>|<[^>]+>|`[^`]*`|\]\([^)]*\)", " ", main, flags=re.S)
+        acr = []
+        for w in dict.fromkeys(re.findall(r"(?<![A-Za-z0-9-])[A-Z][A-Z0-9]{1,6}(?![A-Za-z0-9])", words)):
+            if re.fullmatch(r"[A-Z]\d+", w) or w in known or w in glos or re.search(rf"\(\s*{w}\b|{w}\s*\(", words):
+                continue
+            acr.append(w)
+        if acr:
+            add("WARN", "jr-acronym", f"풀어 쓰지 않은 약어 의심 {len(acr)}개: {acr[:6]} — 용어 절이나 괄호로 (U-2)")
 
     # ---- 문체: AI 티 (플레이북 U-4, 2026-12-11) ----
     # 11-27~12-11 16편에서 사용자가 어색하다고 한 틀을 센다. 코드 블록·SVG는 뺀 본문 기준.
