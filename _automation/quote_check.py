@@ -7,7 +7,7 @@
 
 - 글의 ``` 블록에서 빈 줄이 아닌 줄을 하나씩 꺼내, 주어진 원본 파일들 중 하나에
   부분 문자열로 들어 있는지 본다(앞뒤 공백 포함, grep -F와 같다).
-- 폴더를 주면 그 아래 텍스트 파일(.txt .py .sh .js .mjs .md .log .json .toml .yml .yaml .csv)을 모두 읽는다.
+- 폴더를 주면 그 아래 텍스트 파일(.txt .py .sh .js .mjs .md .html .log .json .toml .yml .yaml .csv)을 모두 읽는다.
 - --skip: 검사하지 않을 블록 언어(기본 bash,sh,console). 실행 방법을 줄여 적은 명령 블록은
   원본이 없으니 빼고, 글 본문에서 "실행한 명령에서 무엇을 뺐다"를 따로 적는다.
 - --min: 이보다 짧은 줄(기본 4자, 공백 제외)은 건너뛴다. "}" 같은 줄이 아무 데나 맞는 것을 막는다.
@@ -20,7 +20,7 @@ import os
 import re
 import sys
 
-TEXT_EXT = (".txt", ".py", ".sh", ".js", ".mjs", ".md", ".log", ".json",
+TEXT_EXT = (".txt", ".py", ".sh", ".js", ".mjs", ".md", ".html", ".log", ".json",
             ".toml", ".yml", ".yaml", ".csv")
 
 
