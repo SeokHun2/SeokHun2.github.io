@@ -176,7 +176,8 @@ def check(path):
     for name in re.findall(r"\{%\s*post_url\s+(\S+)\s*%\}", body):
         if not glob.glob(os.path.join(ROOT, "_posts", name + ".md")):
             add("FAIL", "link-post-url", f"post_url 대상 없음: {name}")
-    for src in re.findall(r"""(?:src|href)=["'](/(?:images|assets)/[^"']+)["']|\]\((/(?:images|assets)/[^)\s]+)\)""", body):
+    # 코드 블록·인라인 코드에 예로 적은 src= 는 사이트의 파일이 아니다(2026-12-30 오탐)
+    for src in re.findall(r"""(?:src|href)=["'](/(?:images|assets)/[^"'\n]+)["']|\]\((/(?:images|assets)/[^)\s]+)\)""", re.sub(r"`[^`\n]*`", "", strip_code(body))):
         p = next(s for s in src if s)
         if not os.path.exists(os.path.join(ROOT, p.lstrip("/"))):
             add("FAIL", "link-asset", f"이미지/파일 없음: {p}")
